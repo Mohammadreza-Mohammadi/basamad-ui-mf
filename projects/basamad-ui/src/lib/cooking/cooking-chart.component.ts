@@ -13,7 +13,7 @@ import {
   inject,
 } from '@angular/core';
 import * as echarts from 'echarts';
-import { CookingAnalysis, CookingSample, GapTest, isValid } from './cooking-analysis';
+import { CookingAnalysis, CookingSample, GapTest, isFlagged, isValid } from './cooking-analysis';
 import { ISSUE_TEXT, celsius, formatDateTime, formatDay, formatTime } from './cooking-data';
 
 export const COOKING_COLORS = {
@@ -146,7 +146,7 @@ export class CookingChartComponent implements AfterViewInit, OnChanges, OnDestro
 
   private yScale(): { max: number; step: number } {
     let top = 0;
-    for (const s of this.sorted) if (isValid(s) && s.temp! > top) top = s.temp!;
+    for (const s of this.sorted) if ((isValid(s) || isFlagged(s)) && s.temp! > top) top = s.temp!;
     if (!this.compact && this.peak !== null && this.peak > top) top = this.peak;
     if (top <= 0) top = 1000;
     const step = niceStep(top / 4);
@@ -154,10 +154,12 @@ export class CookingChartComponent implements AfterViewInit, OnChanges, OnDestro
   }
 
   /** Splits samples into line series, inserting nulls at gaps / invalid readings. */
-  private lines(): { real: any[]; virtual: any[]; ghost: any[]; number: any[]; numberGhost: any[] } {
+  private lines(): { real: any[]; virtual: any[]; ghost: any[]; flagged: any[]; number: any[]; numberGhost: any[] } {
     const real: any[] = [];
     const virtual: any[] = [];
     const ghost: any[] = [];
+    // Readings the PLC flagged (sensor fault / above the alarm ceiling): drawn apart from the curve.
+    const flagged: any[] = [];
     const number: any[] = [];
     const numberGhost: any[] = [];
     const through = this.through;
@@ -171,7 +173,10 @@ export class CookingChartComponent implements AfterViewInit, OnChanges, OnDestro
         real.push([at, null]);
         virtual.push([at, null]);
         ghost.push([at, null]);
+        flagged.push([at, null]);
       }
+      if (!future && isFlagged(s)) flagged.push([s.time, s.temp]);
+      else flagged.push([s.time, null]);
       if (!isValid(s)) {
         real.push([s.time, null]);
         virtual.push([s.time, null]);
@@ -204,12 +209,12 @@ export class CookingChartComponent implements AfterViewInit, OnChanges, OnDestro
       }
       previous = s;
     }
-    return { real, virtual, ghost, number, numberGhost };
+    return { real, virtual, ghost, flagged, number, numberGhost };
   }
 
   private compactOption(): echarts.EChartsOption {
     const { max } = this.yScale();
-    const { real, virtual } = this.lines();
+    const { real, virtual, flagged } = this.lines();
     return {
       animation: false,
       grid: { left: 2, right: 2, top: 4, bottom: 2 },
@@ -226,15 +231,17 @@ export class CookingChartComponent implements AfterViewInit, OnChanges, OnDestro
       series: [
         lineSeries('دما', real, COOKING_COLORS.accent, 1.5, true),
         lineSeries('سنسور مجازی', virtual, COOKING_COLORS.virtual, 1.5, false, [4, 3]),
+        flaggedSeries(flagged, 1.2),
       ],
     } as echarts.EChartsOption;
   }
 
   private fullOption(): echarts.EChartsOption {
     const { max, step } = this.yScale();
-    const { real, virtual, ghost, number, numberGhost } = this.lines();
+    const { real, virtual, ghost, flagged, number, numberGhost } = this.lines();
     const hasNumbers = number.length + numberGhost.length > 0;
     const hasVirtual = this.sorted.some((s) => isValid(s) && s.virtual);
+    const hasFlagged = this.sorted.some(isFlagged);
     const font = this.fontFamily();
     let numberMin = 0;
     let numberMax = 1;
@@ -247,6 +254,7 @@ export class CookingChartComponent implements AfterViewInit, OnChanges, OnDestro
 
     const legend = ['دما'];
     if (hasVirtual) legend.push('سنسور مجازی');
+    if (hasFlagged) legend.push(FLAGGED_LABEL);
     if (hasNumbers) legend.push('عدد پخت');
 
     const realSeries: any = lineSeries('دما', real, COOKING_COLORS.accent, 2, true);
@@ -257,6 +265,7 @@ export class CookingChartComponent implements AfterViewInit, OnChanges, OnDestro
       realSeries,
       lineSeries('سنسور مجازی', virtual, COOKING_COLORS.virtual, 2, false, [5, 3]),
       { ...lineSeries('ghost', ghost, COOKING_COLORS.ghost, 1.5, false), tooltip: { show: false } },
+      flaggedSeries(flagged, 1.6),
     ];
     if (hasNumbers) {
       series.push({ ...lineSeries('عدد پخت', number, COOKING_COLORS.number, 1.5, false, [5, 3]), yAxisIndex: 1 });
@@ -449,7 +458,9 @@ export class CookingChartComponent implements AfterViewInit, OnChanges, OnDestro
     if (!sample) return '';
     const temperature = isValid(sample)
       ? celsius(sample.temp!)
-      : `<span style="color:${COOKING_COLORS.fire}">${ISSUE_TEXT[sample.issue] ?? 'نامعتبر'}</span>`;
+      : isFlagged(sample)
+        ? `<span style="color:${COOKING_COLORS.fire}">${celsius(sample.temp!)} (${ISSUE_TEXT[sample.issue] ?? 'نامعتبر'})</span>`
+        : `<span style="color:${COOKING_COLORS.fire}">${ISSUE_TEXT[sample.issue] ?? 'نامعتبر'}</span>`;
     if (compact)
       return `<div dir="rtl" style="font-size:12px">${formatDateTime(sample.time)}<br/>دما: ${temperature}</div>`;
     const row = (label: string, value: string) =>
@@ -463,6 +474,19 @@ export class CookingChartComponent implements AfterViewInit, OnChanges, OnDestro
         ${row('سنسور', sample.virtual ? `<span style="color:${COOKING_COLORS.virtual}">مجازی</span>` : 'واقعی')}
       </table></div>`;
   }
+}
+
+const FLAGGED_LABEL = 'خطای سنسور / بالای سقف';
+
+/** Flagged readings: dashed red with markers, no area, never joined to the cooking curve. */
+function flaggedSeries(data: any[], width: number): any {
+  return {
+    ...lineSeries(FLAGGED_LABEL, data, COOKING_COLORS.fire, width, false, [3, 3]),
+    showSymbol: true,
+    symbol: 'circle',
+    symbolSize: 4,
+    z: 4,
+  };
 }
 
 function lineSeries(name: string, data: any[], color: string, width: number, area: boolean, dash?: number[]): any {

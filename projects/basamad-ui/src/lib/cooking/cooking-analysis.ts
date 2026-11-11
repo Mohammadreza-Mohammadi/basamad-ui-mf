@@ -106,6 +106,10 @@ export interface ManualEvents {
 export const isValid = (sample: CookingSample): boolean =>
   sample.temp !== null && sample.issue === SampleIssue.None;
 
+/** The PLC reported a number but flagged the sensor (e.g. above the alarm ceiling): shown, never analysed. */
+export const isFlagged = (sample: CookingSample): boolean =>
+  sample.temp !== null && sample.issue !== SampleIssue.None;
+
 const byTime = (a: CookingSample, b: CookingSample): number =>
   a.time - b.time || a.snapshotId - b.snapshotId;
 
