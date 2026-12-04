@@ -133,3 +133,47 @@
   text-align: center;
   color: var(--sapContent_LabelColor, #556b82);
 }
+
+// اسکلت ِ بارگذاری؛ هم‌اندازه‌ی کارت‌ها تا صفحه نپرد.
+.bu-news-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  &__hero,
+  &__row {
+    border-radius: 1rem;
+    background: linear-gradient(
+      90deg,
+      var(--sapTile_Background, #fff) 0%,
+      color-mix(in srgb, var(--sapContent_LabelColor, #556b82) 8%, var(--sapTile_Background, #fff)) 50%,
+      var(--sapTile_Background, #fff) 100%
+    );
+    background-size: 200% 100%;
+    animation: bu-news-shimmer 1.2s linear infinite;
+  }
+
+  &__hero {
+    aspect-ratio: 16 / 11;
+  }
+
+  &__row {
+    height: 6rem;
+  }
+}
+
+@keyframes bu-news-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bu-news-skeleton__hero,
+  .bu-news-skeleton__row {
+    animation: none;
+  }
+}

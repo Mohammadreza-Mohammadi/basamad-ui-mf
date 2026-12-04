@@ -1,6 +1,14 @@
 <section class="bu-news-page" dir="rtl">
-  @if (items.length) {
-  @for (item of items; track item.id; let first = $first) {
+  @if (loading()) {
+  <div class="bu-news-skeleton" aria-busy="true">
+    <div class="bu-news-skeleton__hero"></div>
+    <div class="bu-news-skeleton__row"></div>
+    <div class="bu-news-skeleton__row"></div>
+  </div>
+  } @else if (error()) {
+  <div class="bu-news-empty">{{ error() }}</div>
+  } @else if (items().length) {
+  @for (item of items(); track item.id; let first = $first) {
   @if (first) {
   <article class="bu-news-hero" role="button" tabindex="0" (click)="onOpen(item)" (keydown.enter)="onOpen(item)">
     @if (picture(item, 720, 405); as src) {

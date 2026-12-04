@@ -77,36 +77,73 @@ export function newsPictureUrl(fileId: string | null, width: number, height: num
   return fileId ? getImagePath('GetPictureFromFileInfo', null, fileId, '', width, height) : null;
 }
 
-/** ستون‌های گزارش خبر (هر گزارشی روی موجودیت «خبر») را به NewsItem تبدیل می‌کند. */
+/**
+ * نام فیلدهای «خبر» در ردیف گزارش وقتی ستون‌ها در دست نیست (اجرای گزارش با نام از صفحه):
+ * سرور مقدار را با نام انگلیسی فیلد می‌فرستد و متن نمایشی را با پسوند `$Caption`.
+ */
+const NEWS_FIELD_KEYS = {
+  title: ['Title'],
+  brief: ['Breif', 'Brief'],
+  date: ['CreationDate'],
+  author: ['CreatorUser'],
+  picture: ['Image']
+};
+
+/** مقدار یک فیلد: اول با ستون گزارش (عنوان فارسی)، وگرنه با نام انگلیسی ِ ردیف. */
+function readField(
+  mo: MetaobjectDataModel,
+  column: string | null,
+  fallbackKeys: string[],
+  columns: any[],
+  rval: MoReportValuePipe | null,
+  caption: boolean
+): any {
+  if (column && rval) {
+    return rval.transform(column, mo, columns, caption);
+  }
+  for (const key of fallbackKeys) {
+    const value = caption ? mo[key + '$Caption'] ?? mo[key]?.$Caption ?? mo[key] : mo[key];
+    if (value !== undefined && value !== null && value !== '') {
+      return value;
+    }
+  }
+  return null;
+}
+
+/**
+ * ردیف‌های گزارش خبر (هر گزارشی روی موجودیت «خبر») را به NewsItem تبدیل می‌کند.
+ * با ستون‌ها (نمای گزارش) یا بدون آن‌ها (اجرای گزارش با نام).
+ */
 export function toNewsItems(
   moDataList: MetaobjectDataModel[] | null | undefined,
-  columns: any[],
-  rval: MoReportValuePipe
+  columns: any[] | null | undefined,
+  rval: MoReportValuePipe | null
 ): NewsItem[] {
   const rows = Array.isArray(moDataList) ? moDataList : [];
-  const titleCol = findColumnName(columns, 'عنوان');
-  const briefCol = findColumnName(columns, 'مختصر', 'خلاصه');
-  const dateCol = findColumnName(columns, 'زمان ايجاد', 'تاريخ نشر', 'زمان ایجاد');
-  const authorCol = findColumnName(columns, 'كاربر ايجاد كننده', 'کاربر ایجاد کننده');
-  const pictureCol = findColumnName(columns, 'تصوير', 'تصویر');
-  const read = (col: string | null, mo: MetaobjectDataModel, caption = true): any =>
-    col ? rval.transform(col, mo, columns, caption) : null;
+  const cols = Array.isArray(columns) ? columns : [];
+  const titleCol = findColumnName(cols, 'عنوان');
+  const briefCol = findColumnName(cols, 'مختصر', 'خلاصه');
+  const dateCol = findColumnName(cols, 'زمان ايجاد', 'تاريخ نشر', 'زمان ایجاد');
+  const authorCol = findColumnName(cols, 'كاربر ايجاد كننده', 'کاربر ایجاد کننده');
+  const pictureCol = findColumnName(cols, 'تصوير', 'تصویر');
   return rows.map((mo) => ({
     id: mo.Id,
-    title: String(read(titleCol, mo) ?? mo.$Caption ?? ''),
-    brief: String(read(briefCol, mo) ?? ''),
-    date: formatNewsDate(read(dateCol, mo)),
-    author: String(read(authorCol, mo) ?? ''),
-    pictureFileId: pictureFileId(read(pictureCol, mo, false)),
+    title: String(readField(mo, titleCol, NEWS_FIELD_KEYS.title, cols, rval, true) ?? mo.$Caption ?? ''),
+    brief: String(readField(mo, briefCol, NEWS_FIELD_KEYS.brief, cols, rval, true) ?? ''),
+    date: formatNewsDate(readField(mo, dateCol, NEWS_FIELD_KEYS.date, cols, rval, true)),
+    author: String(readField(mo, authorCol, NEWS_FIELD_KEYS.author, cols, rval, true) ?? ''),
+    pictureFileId: pictureFileId(readField(mo, pictureCol, NEWS_FIELD_KEYS.picture, cols, rval, false)),
     mo
   }));
 }
 
 /** خبر را با نمای نمایشی باز می‌کند (نه با فرمان «مشاهده خبر» که نمای ناموجود را می‌خواهد). */
 export function openNews(item: NewsItem, viewName: string = DEFAULT_NEWS_VIEW): void {
+  const mo = item.mo as any;
   BarsaApi.Bw.Form.Show({
     MoId: item.id,
-    TypeDefId: item.mo.TypeDefId,
+    // ردیف گزارش نوع را در `$TypeDefId` دارد، رکورد کامل در `TypeDefId`.
+    TypeDefId: mo.$TypeDefId ?? mo.TypeDefId,
     MoContext: { ViewName: viewName }
   });
 }

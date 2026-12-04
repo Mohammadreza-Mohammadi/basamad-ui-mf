@@ -1,4 +1,4 @@
-@if (latest) {
+@if (latest(); as news) {
 <article class="bu-news-card" role="button" tabindex="0" (click)="onOpen()" (keydown.enter)="onOpen()">
   <span class="bu-news-card__icon" aria-hidden="true">
     <!-- lucide megaphone (ISC) -->
@@ -10,12 +10,12 @@
   <div class="bu-news-card__body">
     <div class="bu-news-card__meta">
       <span>آخرین خبر</span>
-      @if (latest.date) {
+      @if (news.date) {
       <span class="bu-news-card__dot" aria-hidden="true">·</span>
-      <span>{{ latest.date }}</span>
+      <span>{{ news.date }}</span>
       }
     </div>
-    <div class="bu-news-card__title">{{ latest.brief || latest.title }}</div>
+    <div class="bu-news-card__title">{{ news.title || news.brief }}</div>
   </div>
   <button type="button" class="bu-news-card__all" (click)="onAll($event)">
     همه
@@ -24,6 +24,6 @@
     </svg>
   </button>
 </article>
-} @else {
+} @else if (loaded()) {
 <div class="bu-news-card bu-news-card--empty">هنوز خبری منتشر نشده است.</div>
 }
