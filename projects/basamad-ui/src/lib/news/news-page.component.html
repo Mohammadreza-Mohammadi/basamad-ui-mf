@@ -16,7 +16,7 @@
     }
     <div class="bu-news-hero__body">
       <div class="bu-news-meta">
-        <span class="bu-news-badge">تازه</span>
+        @if (item.isRecent) { <span class="bu-news-badge">تازه</span> }
         @if (item.date) { <span>{{ item.date }}</span> }
         @if (item.author) { <span aria-hidden="true">·</span><span>{{ item.author }}</span> }
       </div>

@@ -8,7 +8,20 @@ export interface NewsItem {
   date: string;
   author: string;
   pictureFileId: string | null;
+  /** خبر در هفت روز اخیر منتشر شده؛ نشان «تازه» فقط برای این‌ها. */
+  isRecent: boolean;
   mo: MetaobjectDataModel;
+}
+
+const RECENT_NEWS_DAYS = 7;
+
+/** زمان خام خبر (ISO یا Date) ⇒ آیا در RECENT_NEWS_DAYS روز اخیر است. */
+function isRecentDate(value: unknown): boolean {
+  const date = value instanceof Date ? value : typeof value === 'string' ? new Date(value) : null;
+  if (!date || isNaN(date.getTime())) {
+    return false;
+  }
+  return Date.now() - date.getTime() <= RECENT_NEWS_DAYS * 24 * 60 * 60 * 1000;
 }
 
 /** نمایی که خبر با آن باز می‌شود؛ فرمان «مشاهده خبر» ِ سرور نمای ناموجود «نماي مشاهده خبر» را صدا می‌زند. */
@@ -133,6 +146,7 @@ export function toNewsItems(
     date: formatNewsDate(readField(mo, dateCol, NEWS_FIELD_KEYS.date, cols, rval, true)),
     author: String(readField(mo, authorCol, NEWS_FIELD_KEYS.author, cols, rval, true) ?? ''),
     pictureFileId: pictureFileId(readField(mo, pictureCol, NEWS_FIELD_KEYS.picture, cols, rval, false)),
+    isRecent: isRecentDate(readField(mo, dateCol, NEWS_FIELD_KEYS.date, cols, rval, false)),
     mo
   }));
 }
