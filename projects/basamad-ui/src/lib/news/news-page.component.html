@@ -1,0 +1,46 @@
+<section class="bu-news-page" dir="rtl">
+  @if (items.length) {
+  @for (item of items; track item.id; let first = $first) {
+  @if (first) {
+  <article class="bu-news-hero" role="button" tabindex="0" (click)="onOpen(item)" (keydown.enter)="onOpen(item)">
+    @if (picture(item, 720, 405); as src) {
+    <img class="bu-news-hero__img" [src]="src" [alt]="item.title" loading="lazy" />
+    }
+    <div class="bu-news-hero__body">
+      <div class="bu-news-meta">
+        <span class="bu-news-badge">تازه</span>
+        @if (item.date) { <span>{{ item.date }}</span> }
+        @if (item.author) { <span aria-hidden="true">·</span><span>{{ item.author }}</span> }
+      </div>
+      <h2 class="bu-news-hero__title">{{ item.title }}</h2>
+      @if (item.brief) { <p class="bu-news-brief">{{ item.brief }}</p> }
+    </div>
+  </article>
+  } @else {
+  <article class="bu-news-row" role="button" tabindex="0" (click)="onOpen(item)" (keydown.enter)="onOpen(item)">
+    <div class="bu-news-row__thumb">
+      @if (picture(item, 160, 160); as src) {
+      <img [src]="src" [alt]="item.title" loading="lazy" />
+      } @else {
+      <!-- lucide newspaper (ISC) -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+        <path d="M18 14h-8" /><path d="M15 18h-5" /><path d="M10 6h8v4h-8V6Z" />
+      </svg>
+      }
+    </div>
+    <div class="bu-news-row__body">
+      <h3 class="bu-news-row__title">{{ item.title }}</h3>
+      @if (item.brief) { <p class="bu-news-brief">{{ item.brief }}</p> }
+      <div class="bu-news-meta">
+        @if (item.date) { <span>{{ item.date }}</span> }
+        @if (item.author) { <span aria-hidden="true">·</span><span>{{ item.author }}</span> }
+      </div>
+    </div>
+  </article>
+  }
+  }
+  } @else {
+  <div class="bu-news-empty">هنوز خبری منتشر نشده است.</div>
+  }
+</section>

@@ -18,7 +18,9 @@ module.exports = withNativeFederation({
         './GroupedBarChart':            './projects/basamad-ui/src/lib/grouped-bar-chart/grouped-bar-chart.component.ts',
         './KilnAligner':                './projects/basamad-ui/src/lib/kiln-aligner/kiln-aligner.component.ts',
         './KilnRokh':                   './projects/basamad-ui/src/lib/kiln-rokh/kiln-rokh.ts',
-        './CookingCharts':              './projects/basamad-ui/src/lib/cooking/cooking-charts.component.ts'
+        './CookingCharts':              './projects/basamad-ui/src/lib/cooking/cooking-charts.component.ts',
+        './NewsCard':                   './projects/basamad-ui/src/lib/news/news-card.component.ts',
+        './NewsPage':                   './projects/basamad-ui/src/lib/news/news-page.component.ts'
     },
 
     // این فهرست باید دقیقاً با host یکی بمونه تا نمونه‌ی Angular/rxjs/barsa مشترک بمونه (رفع NG0203/NG0201).

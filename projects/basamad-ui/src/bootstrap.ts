@@ -63,7 +63,13 @@ class DevErrorHandler implements ErrorHandler {
     imports: [BasamadUiModule],
     template: `
         <main class="dev-harness" dir="rtl">
-            @if (sampleData(); as sample) {
+            @if (newsMode) {
+                <!-- ?view=news : کارت آخرین خبر و صفحه‌ی اخبار با داده‌ی نمونه -->
+                <section class="news-harness">
+                    <bu-news-card [moDataList]="newsRows" [allColumns]="newsColumns" />
+                    <bu-news-page [moDataList]="newsRows" [allColumns]="newsColumns" />
+                </section>
+            } @else if (sampleData(); as sample) {
                 <bu-monitoring-koreh
                     [mo]="sample"
                     [fieldDict]="sample.$FieldDict"
@@ -102,13 +108,40 @@ class DevErrorHandler implements ErrorHandler {
         .state--error {
             color: #ff8f8f;
         }
+
+        .news-harness {
+            min-height: 100vh;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            background: #f8f4f1;
+            --org-primary: #b55a13;
+            --org-primary-hover: #994b0e;
+        }
     `]
 })
 export class DevHarnessComponent {
     readonly sampleData = signal<any | null>(null);
     readonly loadError = signal('');
+    readonly newsMode = new URLSearchParams(location.search).get('view') === 'news';
+    readonly newsColumns = [
+        { Name: 'F1', Caption: 'عنوان' },
+        { Name: 'F2', Caption: 'مختصر' },
+        { Name: 'F3', Caption: 'زمان ايجاد' },
+        { Name: 'F4', Caption: 'كاربر ايجاد كننده' },
+        { Name: 'F5', Caption: 'تصوير' }
+    ];
+    readonly newsRows = [
+        { Id: '1', $Caption: 'تعمیرات دوره‌ای', F1: 'برنامه‌ی تعمیرات دوره‌ای کوره‌ها', F2: 'متن نمونه: برنامه‌ی تعمیرات دوره‌ای کوره ۲ از شنبه آغاز می‌شود و تا دوشنبه ادامه دارد.', F3: '2026-11-20T09:30:00', F4: 'راهبر' },
+        { Id: '2', $Caption: 'به‌روزرسانی سامانه', F1: 'به‌روزرسانی سامانه‌ی پخت‌بان', F2: 'نمودار جابجایی حالا رنگ تم سازمانی را می‌گیرد و روی موبایل بهتر دیده می‌شود.', F3: '1405/08/27 11:02', F4: 'پشتیبانی' },
+        { Id: '3', $Caption: 'دوره‌ی آموزشی', F1: 'دوره‌ی آموزشی کار با داشبورد مدیران', F2: '', F3: '2026-11-10T08:00:00', F4: '' }
+    ];
 
     constructor(http: HttpClient) {
+        if (this.newsMode) {
+            return;
+        }
         http.get<any>('mock-data/monitoring-koreh.json').subscribe({
             next: (sample) => this.sampleData.set(sample),
             error: (error) => this.loadError.set(error?.message ?? String(error)),

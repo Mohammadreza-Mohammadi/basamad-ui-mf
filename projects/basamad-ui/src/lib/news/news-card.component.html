@@ -1,0 +1,29 @@
+@if (latest) {
+<article class="bu-news-card" role="button" tabindex="0" (click)="onOpen()" (keydown.enter)="onOpen()">
+  <span class="bu-news-card__icon" aria-hidden="true">
+    <!-- lucide megaphone (ISC) -->
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m3 11 18-5v12L3 14v-3z" />
+      <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+    </svg>
+  </span>
+  <div class="bu-news-card__body">
+    <div class="bu-news-card__meta">
+      <span>آخرین خبر</span>
+      @if (latest.date) {
+      <span class="bu-news-card__dot" aria-hidden="true">·</span>
+      <span>{{ latest.date }}</span>
+      }
+    </div>
+    <div class="bu-news-card__title">{{ latest.brief || latest.title }}</div>
+  </div>
+  <button type="button" class="bu-news-card__all" (click)="onAll($event)">
+    همه
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  </button>
+</article>
+} @else {
+<div class="bu-news-card bu-news-card--empty">هنوز خبری منتشر نشده است.</div>
+}
