@@ -124,16 +124,35 @@ export class TicketApi {
     } catch (err) {
       throw new Error(ticketErrorMessage(err));
     }
-    return (typeof raw === 'string' ? JSON.parse(raw) : raw) as T;
+    const data = (typeof raw === 'string' ? JSON.parse(raw) : raw) as any;
+    // خطای کاربری ِ سرور به‌صورت {"error": "…"} می‌آید (متن استثنا را پلتفرم پنهان می‌کند)
+    if (data && typeof data.error === 'string') {
+      throw new Error(data.error);
+    }
+    return normalizeNumbers(data) as T;
   }
 }
 
-/** پیام ِ خطای سرور (TicketingError) را از هر شکلی که FailFn بدهد درمی‌آورد. */
+/** پلتفرم long را رشته می‌فرستد ("2")؛ این کلیدها عددی‌اند. */
+const NUMERIC_KEYS = new Set(['priority', 'value', 'color', 'open', 'waiting', 'queue', 'unassigned']);
+function normalizeNumbers(v: any): any {
+  if (Array.isArray(v)) {
+    return v.map(normalizeNumbers);
+  }
+  if (v && typeof v === 'object') {
+    for (const k of Object.keys(v)) {
+      v[k] = NUMERIC_KEYS.has(k) && typeof v[k] === 'string' && v[k] !== '' && !isNaN(+v[k]) ? +v[k] : normalizeNumbers(v[k]);
+    }
+  }
+  return v;
+}
+
+/** متن خطا از هر شکلی که FailFn یا سرور بدهد؛ کُد ِ «CODE:…» ِ پلتفرم پیام کاربر نیست. */
 export function ticketErrorMessage(err: unknown): string {
   const e = err as any;
   const text: string =
-    (typeof e === 'string' && e) || e?.Message || e?.message || e?.ExceptionMessage || e?.Exception?.Message || '';
-  return text.trim() || 'ارتباط با سرور ناموفق بود.';
+    (typeof e === 'string' && e) || e?.message || e?.Message || e?.ExceptionMessage || e?.Exception?.Message || '';
+  return text.trim() && !/^CODE:/.test(text.trim()) ? text.trim() : 'ارتباط با سرور ناموفق بود. دوباره تلاش کنید.';
 }
 
 const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';

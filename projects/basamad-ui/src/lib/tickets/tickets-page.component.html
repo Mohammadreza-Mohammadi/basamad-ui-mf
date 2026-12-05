@@ -152,7 +152,7 @@
     <span class="bu-tk-bar__title">تیکت جدید</span>
   </header>
 
-  <form class="bu-tk-form" (ngSubmit)="submit()">
+  <form class="bu-tk-form" ngNoForm (submit)="$event.preventDefault(); submit()">
     <label class="bu-tk-field">
       <span>موضوع</span>
       <input
