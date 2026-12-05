@@ -1,0 +1,193 @@
+import { PortalService } from 'barsa-novin-ray-core';
+
+/**
+ * کلاینت ِ متدهای BL ِ «#region Ticketing» در کد منطق بسامد (RunBlMethodAsync). هر متد رشته‌ی JSON برمی‌گرداند؛
+ * شناسه‌ها رمزشده‌اند و همان‌طور به متد بعدی برمی‌گردند (پلتفرم پارامتر long را خودش رمزگشایی می‌کند).
+ */
+
+export type TicketStatusKey = 'open' | 'review' | 'waiting' | 'closed';
+export type TicketScope = 'mine' | 'queue';
+export type TicketState = 'open' | 'closed';
+export type TicketAction = 'close' | 'reopen' | 'take';
+
+export interface TicketStatus {
+  key: TicketStatusKey;
+  id: string;
+  title: string;
+  /** رنگ ِ «وضعيت تيكت»: 1 اطلاع، 2 هشدار، 3 خطا، 4 موفق. */
+  color: number;
+}
+
+export interface TicketOption {
+  value: number;
+  title: string;
+}
+
+export interface TicketCategory {
+  id: string;
+  title: string;
+}
+
+export interface TicketInit {
+  isSupport: boolean;
+  statuses: TicketStatus[];
+  priorities: TicketOption[];
+  categories: TicketCategory[];
+}
+
+export interface TicketSummary {
+  id: string;
+  number: string;
+  subject: string;
+  status: TicketStatusKey;
+  priority: number;
+  category: string;
+  assignee: string;
+  creator: string;
+  mine: boolean;
+  createdAt: string | null;
+  lastActivity: string | null;
+  /** نوبت کاربر جاری است (ثبت‌کننده: منتظر پاسخ او؛ پشتیبانی: باز یا در حال بررسی). */
+  needsMe: boolean;
+}
+
+export interface TicketReply {
+  id: string;
+  text: string;
+  createdAt: string | null;
+  author: string;
+  mine: boolean;
+  fromSupport: boolean;
+}
+
+export interface TicketDetail {
+  ticket: TicketSummary;
+  description: string;
+  replies: TicketReply[];
+  can: { reply: boolean; close: boolean; reopen: boolean; take: boolean };
+}
+
+export interface TicketCounts {
+  open: number;
+  waiting: number;
+  isSupport: boolean;
+  queue: number;
+  unassigned: number;
+}
+
+export interface NewTicket {
+  subject: string;
+  description: string;
+  priority: number;
+  categoryId: string | null;
+}
+
+export class TicketApi {
+  constructor(private readonly _portal: PortalService) {}
+
+  init(): Promise<TicketInit> {
+    return this._call<TicketInit>('Ticket_Init', []);
+  }
+
+  list(scope: TicketScope, state: TicketState): Promise<TicketSummary[]> {
+    return this._call<{ items: TicketSummary[] }>('Ticket_List', [scope, state]).then((r) => r.items ?? []);
+  }
+
+  get(id: string): Promise<TicketDetail> {
+    return this._call<TicketDetail>('Ticket_Get', [id]);
+  }
+
+  create(t: NewTicket): Promise<TicketSummary> {
+    // دسته‌ی خالی ⇒ 0 (پارامتر long)
+    return this._call<{ ticket: TicketSummary }>('Ticket_Create', [t.subject, t.description, t.priority, t.categoryId || 0]).then(
+      (r) => r.ticket
+    );
+  }
+
+  reply(id: string, text: string): Promise<TicketDetail> {
+    return this._call<TicketDetail>('Ticket_Reply', [id, text]);
+  }
+
+  action(id: string, action: TicketAction): Promise<TicketDetail> {
+    return this._call<TicketDetail>('Ticket_Action', [id, action]);
+  }
+
+  counts(): Promise<TicketCounts> {
+    return this._call<TicketCounts>('Ticket_Counts', []);
+  }
+
+  private async _call<T>(method: string, args: unknown[]): Promise<T> {
+    let raw: unknown;
+    try {
+      raw = await this._portal.RunBlMethodAsync<string>(method, args as any[]);
+    } catch (err) {
+      throw new Error(ticketErrorMessage(err));
+    }
+    return (typeof raw === 'string' ? JSON.parse(raw) : raw) as T;
+  }
+}
+
+/** پیام ِ خطای سرور (TicketingError) را از هر شکلی که FailFn بدهد درمی‌آورد. */
+export function ticketErrorMessage(err: unknown): string {
+  const e = err as any;
+  const text: string =
+    (typeof e === 'string' && e) || e?.Message || e?.message || e?.ExceptionMessage || e?.Exception?.Message || '';
+  return text.trim() || 'ارتباط با سرور ناموفق بود.';
+}
+
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+export function faDigits(text: string | number): string {
+  return String(text).replace(/\d/g, (d) => PERSIAN_DIGITS[+d]);
+}
+
+/** «۵ دقیقه پیش»، «دیروز»، یا تاریخ شمسی کوتاه. */
+export function relativeTime(iso: string | null, now = Date.now()): string {
+  if (!iso) {
+    return '';
+  }
+  const t = new Date(iso).getTime();
+  if (isNaN(t)) {
+    return '';
+  }
+  const minutes = Math.round((now - t) / 60000);
+  if (minutes < 1) {
+    return 'همین حالا';
+  }
+  if (minutes < 60) {
+    return `${faDigits(minutes)} دقیقه پیش`;
+  }
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) {
+    return `${faDigits(hours)} ساعت پیش`;
+  }
+  const days = Math.round(hours / 24);
+  if (days === 1) {
+    return 'دیروز';
+  }
+  if (days < 7) {
+    return `${faDigits(days)} روز پیش`;
+  }
+  return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(t);
+}
+
+export function clockTime(iso: string | null): string {
+  if (!iso) {
+    return '';
+  }
+  const d = new Date(iso);
+  return isNaN(d.getTime())
+    ? ''
+    : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d);
+}
+
+export const STATUS_TITLES: Record<TicketStatusKey, string> = {
+  open: 'باز',
+  review: 'در حال بررسی',
+  waiting: 'منتظر پاسخ شما',
+  closed: 'بسته شده'
+};
+
+export const PRIORITY_TITLES: Record<number, string> = { 1: 'کم', 2: 'معمولی', 3: 'فوری' };
+
+/** مسیر صفحه‌ی تیکت‌ها در پورتال. */
+export const DEFAULT_TICKETS_PAGE_ROUTE = '/home/tickets';

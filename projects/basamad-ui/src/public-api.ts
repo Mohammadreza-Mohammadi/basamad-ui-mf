@@ -21,7 +21,9 @@ import {
     WinccKiln,
     CookingChartsComponent,
     NewsCardComponent,
-    NewsPageComponent
+    NewsPageComponent,
+    TicketsPageComponent,
+    TicketsCardComponent
 } from './lib/components';
 
 export type ComponentMap = { [key: string]: Type<unknown> };
@@ -40,5 +42,7 @@ export const COMPONENT_MAP: ComponentMap = {
     WinccKiln:                    WinccKiln,
     CookingCharts:                CookingChartsComponent,
     NewsCard:                     NewsCardComponent,
-    NewsPage:                     NewsPageComponent
+    NewsPage:                     NewsPageComponent,
+    TicketsPage:                  TicketsPageComponent,
+    TicketsCard:                  TicketsCardComponent
 };

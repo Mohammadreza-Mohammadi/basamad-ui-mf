@@ -1,0 +1,75 @@
+import { ChangeDetectionStrategy, Component, Input, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { BaseComponent, PortalService } from 'barsa-novin-ray-core';
+
+import { DEFAULT_TICKETS_PAGE_ROUTE, TicketApi, TicketCounts, faDigits } from './ticket-api';
+
+/**
+ * کارت «تیکت‌ها» ِ صفحه‌ی خانه: تعداد تیکت‌های باز و منتظر پاسخ (برای پشتیبانی: صف)، کلیک ⇒ صفحه‌ی تیکت‌ها،
+ * «جدید» ⇒ همان صفحه با فرم تیکت تازه. مثل NewsCard هم ماژول ِ مستقل است و هم نمای گزارش (ردیف‌ها را لازم ندارد).
+ */
+@Component({
+  selector: 'bu-tickets-card',
+  templateUrl: './tickets-card.component.html',
+  styleUrls: ['./tickets-card.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Default,
+  standalone: false
+})
+export class TicketsCardComponent extends BaseComponent implements OnInit {
+  @Input() ticketsPageRoute = DEFAULT_TICKETS_PAGE_ROUTE;
+
+  private readonly _router = inject(Router);
+  private readonly _api = new TicketApi(inject(PortalService));
+  readonly counts = signal<TicketCounts | null>(null);
+  readonly failed = signal(false);
+
+  readonly summary = computed(() => {
+    const c = this.counts();
+    if (!c) {
+      return '';
+    }
+    if (c.isSupport && c.queue) {
+      return c.unassigned
+        ? `${faDigits(c.queue)} تیکت در صف · ${faDigits(c.unassigned)} بدون پاسخ‌گو`
+        : `${faDigits(c.queue)} تیکت در صف`;
+    }
+    if (!c.open) {
+      return 'تیکت بازی ندارید';
+    }
+    return c.waiting
+      ? `${faDigits(c.open)} باز · ${faDigits(c.waiting)} منتظر پاسخ شما`
+      : `${faDigits(c.open)} تیکت باز`;
+  });
+
+  readonly attention = computed(() => {
+    const c = this.counts();
+    return !!c && (c.waiting > 0 || (c.isSupport && c.unassigned > 0));
+  });
+
+  override ngOnInit(): void {
+    super.ngOnInit();
+    this._load();
+  }
+
+  /** کاشی‌های خانه در حالت ویرایش این را صدا می‌زنند (tile-renderer)؛ کارت حالت ویرایش ندارد. */
+  setEditHome(_edit: boolean): void {}
+
+  onOpen(event?: Event): void {
+    // داخل کاشی، کلیک به فرمان کاشی نرسد
+    event?.stopPropagation();
+    this._router.navigateByUrl(this.ticketsPageRoute || DEFAULT_TICKETS_PAGE_ROUTE);
+  }
+
+  onNew(event: Event): void {
+    event.stopPropagation();
+    this._router.navigate([this.ticketsPageRoute || DEFAULT_TICKETS_PAGE_ROUTE], { queryParams: { new: 1 } });
+  }
+
+  private async _load(): Promise<void> {
+    try {
+      this.counts.set(await this._api.counts());
+    } catch {
+      this.failed.set(true);
+    }
+  }
+}

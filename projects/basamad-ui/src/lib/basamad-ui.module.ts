@@ -44,6 +44,8 @@ import {
   CookingNodeDialogComponent,
   NewsCardComponent,
   NewsPageComponent,
+  TicketsPageComponent,
+  TicketsCardComponent,
 } from './components';
 import { FundamentalNgxCoreModule } from '@fundamental-ngx/core';
 import { FormModule } from '@fundamental-ngx/core/form';
@@ -68,7 +70,9 @@ const components = [
   WinccKiln,
   CookingChartsComponent,
   NewsCardComponent,
-  NewsPageComponent
+  NewsPageComponent,
+  TicketsPageComponent,
+  TicketsCardComponent
 ];
 // Building blocks of CookingCharts; declared here but not dynamic entry points.
 const cookingParts = [CookingOverviewComponent, CookingDetailComponent, CookingChartComponent, CookingNodeDialogComponent];
