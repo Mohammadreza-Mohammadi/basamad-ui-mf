@@ -443,6 +443,8 @@ export class ChartTolidComponent extends ReportViewBaseComponent<ChartTolidSetti
         const color = this.productColor(productIndex);
         return {
           name: this.productName(productIndex), type: 'bar', stack: 'bricks', barMaxWidth: 28, barCategoryGap: '30%',
+          // نمای سال در کارت باریک: «۲٫۲ میلیون» ِ ستون‌های کنار هم روی هم می‌افتند؛ برچسبِ هم‌پوشان پنهان (عدد در tooltip هست).
+          labelLayout: { hideOverlap: true },
           data: buckets.map((bucket, i) => {
             if (!bucket.started) return { value: null };
             const v = value(bucket, productIndex);
