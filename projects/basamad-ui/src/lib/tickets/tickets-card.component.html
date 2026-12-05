@@ -1,0 +1,22 @@
+<article class="bu-tk-card" role="button" tabindex="0" (click)="onOpen($event)" (keydown.enter)="onOpen($event)" dir="rtl">
+  <span class="bu-tk-card__icon" aria-hidden="true">
+    <!-- lucide ticket (ISC) -->
+    <svg viewBox="0 0 24 24">
+      <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+      <path d="M13 5v2M13 17v2M13 11v2" />
+    </svg>
+    @if (attention()) { <span class="bu-tk-card__dot"></span> }
+  </span>
+  <div class="bu-tk-card__body">
+    <div class="bu-tk-card__title">تیکت‌ها</div>
+    <div class="bu-tk-card__sub">
+      @if (counts()) { {{ summary() }} } @else if (failed()) { پشتیبانی و پیگیری درخواست‌ها } @else { … }
+    </div>
+  </div>
+  @if (!counts()?.isSupport) {
+  <button type="button" class="bu-tk-card__new" (click)="onNew($event)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    جدید
+  </button>
+  }
+</article>

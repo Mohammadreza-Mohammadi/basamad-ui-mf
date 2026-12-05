@@ -1,0 +1,91 @@
+// رنگ‌ها از تم سازمانی (--org-* و --sap*)؛ مقدار بعد از ویرگول فقط پیش‌فرض است.
+:host {
+  display: block;
+}
+
+.bu-news-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  background: var(--sapTile_Background, #fff);
+  box-shadow: 0 0.125rem 0.5rem rgba(34, 53, 72, 0.08);
+  cursor: pointer;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 0.125rem var(--sapContent_FocusColor, #0064d9);
+  }
+
+  &--empty {
+    cursor: default;
+    color: var(--sapContent_LabelColor, #556b82);
+    font-size: var(--sapFontSmallSize, 0.75rem);
+  }
+}
+
+.bu-news-card__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: 0.75rem;
+  color: var(--org-primary, #b55a13);
+  background: color-mix(in srgb, var(--org-primary, #b55a13) 12%, var(--sapTile_Background, #fff));
+
+  svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+
+.bu-news-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.bu-news-card__meta {
+  display: flex;
+  gap: 0.25rem;
+  color: var(--org-primary-hover, #994b0e);
+  font-size: var(--sapFontSmallSize, 0.75rem);
+  font-family: var(--sapFontSemiboldFamily, inherit);
+}
+
+.bu-news-card__title {
+  margin-top: 0.25rem;
+  color: var(--sapTextColor, #2e2e2e);
+  font-family: var(--sapFontBoldFamily, inherit);
+  font-size: var(--sapFontSize, 0.875rem);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bu-news-card__all {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--sapContent_LabelColor, #556b82);
+  font: inherit;
+  font-size: var(--sapFontSmallSize, 0.75rem);
+  cursor: pointer;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &:hover {
+    background: var(--sapButton_Lite_Hover_Background, #eaecee);
+  }
+}

@@ -1,0 +1,220 @@
+<section class="bu-tk" dir="rtl">
+  @switch (view()) {
+  <!-- ───────── فهرست ───────── -->
+  @case ('list') {
+  <header class="bu-tk-head">
+    @if (inWorkspace() && hostMode === 'page') {
+    <button type="button" class="bu-tk-icon" aria-label="بازگشت" (click)="leave()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </button>
+    }
+    <h2 class="bu-tk-head__title">تیکت‌ها</h2>
+    <button type="button" class="bu-tk-btn bu-tk-btn--primary" (click)="newTicket()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      تیکت جدید
+    </button>
+  </header>
+
+  @if (isSupport()) {
+  <div class="bu-tk-seg" role="tablist">
+    <button type="button" role="tab" [class.is-on]="scope() === 'mine'" [attr.aria-selected]="scope() === 'mine'" (click)="setScope('mine')">
+      تیکت‌های من
+    </button>
+    <button type="button" role="tab" [class.is-on]="scope() === 'queue'" [attr.aria-selected]="scope() === 'queue'" (click)="setScope('queue')">
+      صف پشتیبانی
+    </button>
+  </div>
+  }
+
+  <div class="bu-tk-filter">
+    <button type="button" class="bu-tk-chip" [class.is-on]="state() === 'open'" (click)="setState('open')">باز</button>
+    <button type="button" class="bu-tk-chip" [class.is-on]="state() === 'closed'" (click)="setState('closed')">بسته</button>
+    @if (state() === 'open' && needsMeCount()) {
+    <span class="bu-tk-filter__hint">{{ fa(needsMeCount()) }} تیکت منتظر شماست</span>
+    }
+  </div>
+
+  @if (loading()) {
+  <div class="bu-tk-skeleton" aria-busy="true"><i></i><i></i><i></i></div>
+  } @else if (error()) {
+  <div class="bu-tk-empty">
+    {{ error() }}
+    <button type="button" class="bu-tk-btn" (click)="reload()">دوباره</button>
+  </div>
+  } @else if (!items().length) {
+  <div class="bu-tk-empty">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+      <path d="M13 5v2M13 17v2M13 11v2" />
+    </svg>
+    {{ state() === 'closed' ? 'تیکت بسته‌ای نیست.' : scope() === 'queue' ? 'صف پشتیبانی خالی است.' : 'تیکت بازی ندارید.' }}
+  </div>
+  } @else {
+  <ul class="bu-tk-list">
+    @for (t of items(); track t.id) {
+    <li>
+      <button type="button" class="bu-tk-row" (click)="open(t)">
+        <span class="bu-tk-row__top">
+          <span class="bu-tk-row__subject">{{ t.subject }}</span>
+          @if (t.needsMe) { <span class="bu-tk-dot" aria-label="منتظر شما"></span> }
+        </span>
+        <span class="bu-tk-row__meta">
+          <span class="bu-tk-status" [attr.data-s]="t.status">{{ statusTitle(t) }}</span>
+          @if (t.priority === 3) { <span class="bu-tk-prio">فوری</span> }
+          @if (t.number) { <bdi dir="ltr">#{{ fa(t.number) }}</bdi> }
+          @if (t.category) { <span>{{ t.category }}</span> }
+        </span>
+        <span class="bu-tk-row__foot">
+          <span>{{ ago(t.lastActivity) }}</span>
+          @if (!t.mine && t.creator) { <span>· {{ t.creator }}</span> }
+          @if (t.mine && t.assignee) { <span>· پاسخ‌گو: {{ t.assignee }}</span> }
+        </span>
+      </button>
+    </li>
+    }
+  </ul>
+  }
+  }
+
+  <!-- ───────── جزئیات ───────── -->
+  @case ('detail') {
+  <header class="bu-tk-bar">
+    <button type="button" class="bu-tk-icon" aria-label="بازگشت" (click)="back()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </button>
+    @if (detail(); as d) {
+    <span class="bu-tk-bar__title">تیکت <bdi dir="ltr">#{{ fa(d.ticket.number) }}</bdi></span>
+    <span class="bu-tk-status" [attr.data-s]="d.ticket.status">{{ statusTitle(d.ticket) }}</span>
+    }
+  </header>
+
+  @if (detailLoading()) {
+  <div class="bu-tk-skeleton" aria-busy="true"><i></i><i></i></div>
+  } @else if (detail(); as d) {
+  <article class="bu-tk-card">
+    <h3 class="bu-tk-card__subject">{{ d.ticket.subject }}</h3>
+    <div class="bu-tk-tags">
+      <span class="bu-tk-tag" [class.bu-tk-tag--hot]="d.ticket.priority === 3">اولویت {{ priorityTitles[d.ticket.priority] }}</span>
+      @if (d.ticket.category) { <span class="bu-tk-tag">{{ d.ticket.category }}</span> }
+      <span class="bu-tk-tag">{{ d.ticket.assignee ? 'پاسخ‌گو: ' + d.ticket.assignee : 'هنوز کسی برنداشته' }}</span>
+    </div>
+    @if (d.description) { <p class="bu-tk-card__desc">{{ d.description }}</p> }
+    <div class="bu-tk-card__foot">
+      {{ d.ticket.mine ? 'ثبت شما' : d.ticket.creator }} · {{ clock(d.ticket.createdAt) }}
+    </div>
+  </article>
+
+  <div class="bu-tk-thread" #thread>
+    @for (r of d.replies; track r.id) {
+    <div class="bu-tk-msg" [class.is-mine]="r.mine" [class.is-support]="r.fromSupport && !r.mine">
+      @if (!r.mine) { <span class="bu-tk-msg__who">{{ r.author }}{{ r.fromSupport ? ' · پشتیبانی' : '' }}</span> }
+      <span class="bu-tk-msg__text">{{ r.text }}</span>
+      <span class="bu-tk-msg__time">{{ clock(r.createdAt) }}</span>
+    </div>
+    } @empty {
+    <div class="bu-tk-thread__empty">
+      {{ d.ticket.mine ? 'تیکت ثبت شد. پاسخ پشتیبانی همین‌جا می‌آید.' : 'هنوز پاسخی داده نشده.' }}
+    </div>
+    }
+  </div>
+
+  @if (d.can.take || d.can.close || d.can.reopen) {
+  <div class="bu-tk-actions">
+    @if (d.can.take) { <button type="button" class="bu-tk-btn" [disabled]="busy()" (click)="act('take')">برمی‌دارم</button> }
+    @if (d.can.close) { <button type="button" class="bu-tk-btn" [disabled]="busy()" (click)="act('close')">بستن تیکت</button> }
+    @if (d.can.reopen) { <button type="button" class="bu-tk-btn" [disabled]="busy()" (click)="act('reopen')">بازگشایی</button> }
+  </div>
+  }
+
+  @if (actionError()) { <div class="bu-tk-error" role="alert">{{ actionError() }}</div> }
+
+  @if (d.can.reply) {
+  <div class="bu-tk-composer">
+    <textarea
+      rows="1"
+      placeholder="پاسخ بنویسید…"
+      aria-label="متن پاسخ"
+      [value]="replyText()"
+      (input)="replyText.set($any($event.target).value)"
+      (keydown)="onComposerKey($event)"
+    ></textarea>
+    <button type="button" class="bu-tk-send" aria-label="ارسال" [disabled]="busy() || !replyText().trim()" (click)="send()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 9-18 9 3-9Zm3 9h15" /></svg>
+    </button>
+  </div>
+  }
+  } @else if (actionError()) {
+  <div class="bu-tk-empty">{{ actionError() }}</div>
+  }
+  }
+
+  <!-- ───────── تیکت جدید ───────── -->
+  @case ('new') {
+  <header class="bu-tk-bar">
+    <button type="button" class="bu-tk-icon" aria-label="بازگشت" (click)="back()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </button>
+    <span class="bu-tk-bar__title">تیکت جدید</span>
+  </header>
+
+  <form class="bu-tk-form" ngNoForm (submit)="$event.preventDefault(); submit()">
+    <label class="bu-tk-field">
+      <span>موضوع</span>
+      <input
+        type="text"
+        maxlength="200"
+        placeholder="مثلاً: دمای کوره ۲ نمایش داده نمی‌شود"
+        [value]="draft().subject"
+        (input)="patchDraft({ subject: $any($event.target).value })"
+      />
+    </label>
+
+    @if (meta()?.categories?.length) {
+    <div class="bu-tk-field">
+      <span>دسته</span>
+      <div class="bu-tk-pick">
+        @for (c of meta()!.categories; track c.value) {
+        <button
+          type="button"
+          class="bu-tk-chip"
+          [class.is-on]="draft().category === c.value"
+          (click)="patchDraft({ category: draft().category === c.value ? 0 : c.value })"
+        >
+          {{ c.title }}
+        </button>
+        }
+      </div>
+    </div>
+    }
+
+    <div class="bu-tk-field">
+      <span>اولویت</span>
+      <div class="bu-tk-seg bu-tk-seg--small">
+        @for (p of meta()?.priorities ?? []; track p.value) {
+        <button type="button" [class.is-on]="draft().priority === p.value" (click)="patchDraft({ priority: p.value })">
+          {{ priorityTitles[p.value] }}
+        </button>
+        }
+      </div>
+    </div>
+
+    <label class="bu-tk-field">
+      <span>شرح</span>
+      <textarea
+        rows="5"
+        maxlength="4000"
+        placeholder="چه اتفاقی افتاده؟ کدام کارخانه یا کوره؟"
+        [value]="draft().description"
+        (input)="patchDraft({ description: $any($event.target).value })"
+      ></textarea>
+    </label>
+
+    @if (actionError()) { <div class="bu-tk-error" role="alert">{{ actionError() }}</div> }
+
+    <button type="submit" class="bu-tk-btn bu-tk-btn--primary bu-tk-btn--block" [disabled]="busy() || !draft().subject.trim()">
+      {{ busy() ? 'در حال ثبت…' : 'ثبت تیکت' }}
+    </button>
+  </form>
+  }
+  }
+</section>

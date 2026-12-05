@@ -1,0 +1,525 @@
+// رنگ‌ها از تم سازمانی (--org-* و --sap*)؛ مقدار بعد از ویرگول فقط پیش‌فرض است.
+:host {
+  display: block;
+  --tk-primary: var(--org-primary, #b55a13);
+  --tk-primary-ink: var(--org-primary-hover, #994b0e);
+  --tk-surface: var(--sapTile_Background, #fff);
+  --tk-text: var(--sapTextColor, #2e2e2e);
+  --tk-muted: var(--sapContent_LabelColor, #556b82);
+  --tk-line: color-mix(in srgb, var(--tk-muted) 18%, transparent);
+  --tk-tint: color-mix(in srgb, var(--tk-primary) 10%, var(--tk-surface));
+  --tk-radius: 1rem;
+}
+
+.bu-tk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  max-width: 48rem;
+  margin-inline: auto;
+  color: var(--tk-text);
+}
+
+svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+:focus-visible {
+  outline: 0.125rem solid var(--sapContent_FocusColor, #0064d9);
+  outline-offset: 0.125rem;
+}
+
+// ───────── سربرگ‌ها
+.bu-tk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  &__title {
+    flex: 1;
+    margin: 0;
+    font-family: var(--sapFontBoldFamily, inherit);
+    font-size: var(--sapFontHeader4Size, 1.125rem);
+  }
+}
+
+.bu-tk-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &__title {
+    flex: 1;
+    font-family: var(--sapFontBoldFamily, inherit);
+    font-size: var(--sapFontHeader5Size, 1rem);
+  }
+}
+
+.bu-tk-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  color: var(--tk-text);
+  background: var(--tk-surface);
+  box-shadow: 0 0.0625rem 0.25rem rgba(34, 53, 72, 0.1);
+}
+
+// ───────── دکمه‌ها و چیپ‌ها
+.bu-tk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 0.0625rem solid var(--tk-line);
+  border-radius: 1.25rem;
+  color: var(--tk-primary-ink);
+  background: var(--tk-surface);
+  font-family: var(--sapFontSemiboldFamily, inherit);
+
+  &--primary {
+    border-color: transparent;
+    color: var(--sapButton_Emphasized_TextColor, #fff);
+    background: var(--tk-primary);
+  }
+
+  &--block {
+    width: 100%;
+    min-height: 2.75rem;
+  }
+}
+
+.bu-tk-seg {
+  display: flex;
+  padding: 0.25rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--tk-muted) 10%, var(--tk-surface));
+
+  button {
+    flex: 1;
+    min-height: 2.25rem;
+    border: 0;
+    border-radius: 1rem;
+    color: var(--tk-muted);
+    background: transparent;
+  }
+
+  .is-on {
+    color: var(--tk-primary-ink);
+    background: var(--tk-surface);
+    font-family: var(--sapFontSemiboldFamily, inherit);
+    box-shadow: 0 0.0625rem 0.25rem rgba(34, 53, 72, 0.12);
+  }
+
+  &--small button {
+    min-height: 2rem;
+  }
+}
+
+.bu-tk-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  &__hint {
+    margin-inline-start: auto;
+    color: var(--tk-primary-ink);
+    font-size: var(--sapFontSmallSize, 0.75rem);
+  }
+}
+
+.bu-tk-chip {
+  min-height: 2rem;
+  padding: 0 0.875rem;
+  border: 0.0625rem solid var(--tk-line);
+  border-radius: 1rem;
+  color: var(--tk-muted);
+  background: var(--tk-surface);
+
+  &.is-on {
+    border-color: transparent;
+    color: var(--tk-primary-ink);
+    background: var(--tk-tint);
+    font-family: var(--sapFontSemiboldFamily, inherit);
+  }
+}
+
+// ───────── وضعیت
+.bu-tk-status {
+  --s: var(--sapInformativeColor, #0070f2);
+  display: inline-flex;
+  align-items: center;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 1rem;
+  color: color-mix(in srgb, var(--s) 85%, #000);
+  background: color-mix(in srgb, var(--s) 12%, var(--tk-surface));
+  font-size: var(--sapFontSmallSize, 0.75rem);
+  font-family: var(--sapFontSemiboldFamily, inherit);
+  white-space: nowrap;
+
+  &[data-s='review'] {
+    --s: var(--sapCriticalColor, #e76500);
+  }
+
+  &[data-s='waiting'] {
+    --s: var(--tk-primary);
+  }
+
+  &[data-s='closed'] {
+    --s: var(--sapPositiveColor, #256f3a);
+  }
+}
+
+.bu-tk-prio {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 1rem;
+  color: var(--sapNegativeTextColor, #aa0808);
+  background: color-mix(in srgb, var(--sapNegativeColor, #d20a0a) 10%, var(--tk-surface));
+  font-size: var(--sapFontSmallSize, 0.75rem);
+}
+
+.bu-tk-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--tk-primary);
+}
+
+// ───────── فهرست
+.bu-tk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bu-tk-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  border: 0;
+  border-radius: var(--tk-radius);
+  text-align: start;
+  color: inherit;
+  background: var(--tk-surface);
+  box-shadow: 0 0.125rem 0.5rem rgba(34, 53, 72, 0.08);
+
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__subject {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--sapFontBoldFamily, inherit);
+    font-size: var(--sapFontSize, 0.875rem);
+  }
+
+  &__meta,
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--tk-muted);
+    font-size: var(--sapFontSmallSize, 0.75rem);
+  }
+}
+
+// ───────── جزئیات
+.bu-tk-card {
+  padding: 0.875rem 1rem;
+  border-radius: var(--tk-radius);
+  background: var(--tk-surface);
+  box-shadow: 0 0.125rem 0.5rem rgba(34, 53, 72, 0.08);
+
+  &__subject {
+    margin: 0;
+    font-family: var(--sapFontBoldFamily, inherit);
+    font-size: var(--sapFontHeader5Size, 1rem);
+    line-height: 1.6;
+  }
+
+  &__desc {
+    margin: 0.625rem 0 0;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__foot {
+    margin-top: 0.625rem;
+    color: var(--tk-muted);
+    font-size: var(--sapFontSmallSize, 0.75rem);
+  }
+}
+
+.bu-tk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}
+
+.bu-tk-tag {
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  color: var(--tk-muted);
+  background: color-mix(in srgb, var(--tk-muted) 10%, var(--tk-surface));
+  font-size: var(--sapFontSmallSize, 0.75rem);
+
+  &--hot {
+    color: var(--sapNegativeTextColor, #aa0808);
+    background: color-mix(in srgb, var(--sapNegativeColor, #d20a0a) 10%, var(--tk-surface));
+  }
+}
+
+.bu-tk-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 0.25rem 0;
+
+  &__empty {
+    padding: 1rem;
+    text-align: center;
+    color: var(--tk-muted);
+    font-size: var(--sapFontSmallSize, 0.8125rem);
+  }
+}
+
+// RTL: پیام خودم سمت راست (شروع)، طرف مقابل سمت چپ
+.bu-tk-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 82%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  align-self: flex-end;
+  background: var(--tk-surface);
+  box-shadow: 0 0.0625rem 0.25rem rgba(34, 53, 72, 0.08);
+
+  &.is-mine {
+    align-self: flex-start;
+    border-radius: 1rem 1rem 0.25rem 1rem;
+    background: var(--tk-tint);
+  }
+
+  &.is-support .bu-tk-msg__who {
+    color: var(--tk-primary-ink);
+  }
+
+  &__who {
+    color: var(--tk-muted);
+    font-size: var(--sapFontSmallSize, 0.75rem);
+    font-family: var(--sapFontSemiboldFamily, inherit);
+  }
+
+  &__text {
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__time {
+    align-self: flex-end;
+    color: var(--tk-muted);
+    font-size: 0.6875rem;
+  }
+}
+
+.bu-tk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bu-tk-composer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 1.5rem;
+  background: var(--tk-surface);
+  box-shadow: 0 -0.0625rem 0.5rem rgba(34, 53, 72, 0.1);
+
+  textarea {
+    flex: 1;
+    min-height: 2.25rem;
+    max-height: 8rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    resize: none;
+    field-sizing: content;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    line-height: 1.5;
+    outline: none;
+  }
+}
+
+.bu-tk-send {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  color: var(--sapButton_Emphasized_TextColor, #fff);
+  background: var(--tk-primary);
+
+  svg {
+    transform: scaleX(-1); // فلش به سمت چپ در RTL
+  }
+}
+
+// ───────── فرم
+.bu-tk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: var(--tk-radius);
+  background: var(--tk-surface);
+  box-shadow: 0 0.125rem 0.5rem rgba(34, 53, 72, 0.08);
+}
+
+.bu-tk-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+
+  > span {
+    color: var(--tk-muted);
+    font-size: var(--sapFontSmallSize, 0.8125rem);
+    font-family: var(--sapFontSemiboldFamily, inherit);
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.625rem 0.75rem;
+    border: 0.0625rem solid var(--tk-line);
+    border-radius: 0.75rem;
+    color: inherit;
+    background: var(--sapField_Background, var(--tk-surface));
+    font: inherit;
+    line-height: 1.6;
+
+    &:focus {
+      border-color: var(--tk-primary);
+      outline: none;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.bu-tk-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+// ───────── حالت‌ها
+.bu-tk-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--tk-muted);
+
+  svg {
+    width: 2.5rem;
+    height: 2.5rem;
+    stroke-width: 1.5;
+    color: var(--tk-primary);
+  }
+}
+
+.bu-tk-error {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--sapNegativeTextColor, #aa0808);
+  background: color-mix(in srgb, var(--sapNegativeColor, #d20a0a) 8%, var(--tk-surface));
+  font-size: var(--sapFontSmallSize, 0.8125rem);
+}
+
+.bu-tk-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  i {
+    height: 5rem;
+    border-radius: var(--tk-radius);
+    background: linear-gradient(
+      90deg,
+      var(--tk-surface) 0%,
+      color-mix(in srgb, var(--tk-muted) 8%, var(--tk-surface)) 50%,
+      var(--tk-surface) 100%
+    );
+    background-size: 200% 100%;
+    animation: bu-tk-shimmer 1.2s linear infinite;
+  }
+}
+
+@keyframes bu-tk-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bu-tk-skeleton i {
+    animation: none;
+  }
+}

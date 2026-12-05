@@ -19,7 +19,12 @@ import {
     KilnAlignerComponent,
     KilnRokh,
     WinccKiln,
-    CookingChartsComponent
+    CookingChartsComponent,
+    NewsCardComponent,
+    NewsPageComponent,
+    TicketsPageComponent,
+    TicketsCardComponent,
+    TicketViewComponent
 } from './lib/components';
 
 export type ComponentMap = { [key: string]: Type<unknown> };
@@ -36,5 +41,10 @@ export const COMPONENT_MAP: ComponentMap = {
     KilnAligner:                  KilnAlignerComponent,
     KilnRokh:                     KilnRokh,
     WinccKiln:                    WinccKiln,
-    CookingCharts:                CookingChartsComponent
+    CookingCharts:                CookingChartsComponent,
+    NewsCard:                     NewsCardComponent,
+    NewsPage:                     NewsPageComponent,
+    TicketsPage:                  TicketsPageComponent,
+    TicketsCard:                  TicketsCardComponent,
+    TicketView:                   TicketViewComponent
 };

@@ -13,3 +13,8 @@ export { CookingOverviewComponent } from './cooking/cooking-overview.component';
 export { CookingDetailComponent } from './cooking/cooking-detail.component';
 export { CookingChartComponent } from './cooking/cooking-chart.component';
 export { CookingNodeDialogComponent } from './cooking/cooking-node-dialog.component';
+export { NewsCardComponent } from './news/news-card.component';
+export { NewsPageComponent } from './news/news-page.component';
+export { TicketsPageComponent } from './tickets/tickets-page.component';
+export { TicketsCardComponent } from './tickets/tickets-card.component';
+export { TicketViewComponent } from './tickets/ticket-view.component';
