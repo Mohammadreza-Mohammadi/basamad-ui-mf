@@ -209,9 +209,9 @@ export class TicketsPageComponent extends BaseComponent implements OnInit {
     let startNew = this.startView === 'new' || query?.get('new') === '1';
     if (this.hostMode === 'ticket') {
       // رکورد ِ فرم میزبان: ذخیره‌شده ⇒ همان تیکت؛ تازه ⇒ فرم ثبت
-      const mo = this.FormPanelCtrlr?.Mo ?? this.context?.Mo ?? null;
-      if (mo?.Id && !mo.IsNew && mo.Id !== '0') {
-        wanted = String(mo.Id);
+      const id = this._hostMoId();
+      if (id) {
+        wanted = id;
       } else {
         startNew = true;
       }
@@ -225,6 +225,26 @@ export class TicketsPageComponent extends BaseComponent implements OnInit {
     if (wanted) {
       await this.open(wanted);
     }
+  }
+
+  /** شناسه‌ی رکورد ِ فرم میزبان (رمزشده)؛ null برای رکورد تازه. */
+  private _hostMoId(): string | null {
+    const candidates = [
+      this.FormPanelCtrlr?.Mo,
+      this.FormPanelCtrlr?.Data?.Mo,
+      this.context?.Mo,
+      this.context?.Data?.Mo,
+      this.context?.Setting?.Mo
+    ];
+    for (const mo of candidates) {
+      const id = mo?.Id ?? mo?.$Id;
+      if (id && String(id) !== '0' && !String(id).startsWith('-') && mo.IsNew !== true) {
+        return String(id);
+      }
+    }
+    // فرم ِ پورتال شناسه را در آدرس دارد: …(main:show;id=<شناسه>;tyid=…)
+    const m = /[;(]id=([^;)]+)/.exec(decodeURIComponent(location.hash || ''));
+    return m && m[1] && m[1] !== '0' ? m[1] : null;
   }
 
   private _setDetail(d: TicketDetail): void {

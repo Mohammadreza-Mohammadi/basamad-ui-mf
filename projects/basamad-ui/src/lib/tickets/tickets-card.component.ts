@@ -28,7 +28,10 @@ export class TicketsCardComponent extends BaseComponent implements OnInit {
     if (!c) {
       return '';
     }
-    if (c.isSupport && c.queue) {
+    if (c.isSupport) {
+      if (!c.queue) {
+        return 'صف پشتیبانی خالی است';
+      }
       return c.unassigned
         ? `${faDigits(c.queue)} تیکت در صف · ${faDigits(c.unassigned)} بدون پاسخ‌گو`
         : `${faDigits(c.queue)} تیکت در صف`;
