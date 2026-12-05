@@ -1,5 +1,5 @@
 @if (latest(); as news) {
-<article class="bu-news-card" role="button" tabindex="0" (click)="onOpen()" (keydown.enter)="onOpen()">
+<article class="bu-news-card" role="button" tabindex="0" (click)="onOpen($event)" (keydown.enter)="onOpen($event)">
   <span class="bu-news-card__icon" aria-hidden="true">
     <!-- lucide megaphone (ISC) -->
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

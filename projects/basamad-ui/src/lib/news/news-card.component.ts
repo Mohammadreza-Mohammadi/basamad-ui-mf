@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DoCheck, Input, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DoCheck,
+  Input,
+  OnInit,
+  SimpleChanges,
+  inject,
+  signal
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { BaseComponent, MetaobjectDataModel, PortalService } from 'barsa-novin-ray-core';
 
@@ -39,6 +48,21 @@ export class NewsCardComponent extends BaseComponent implements OnInit, DoCheck 
     }
   }
 
+  /**
+   * به‌عنوان نمای گزارش (report-view-renderer) ردیف‌های تازه فقط با `ngOnChanges(changes)` می‌رسند و خود ورودی
+   * مقدار نمی‌گیرد (BaseComponent برخلاف ReportViewBaseComponent آن را نمی‌نویسد)؛ اینجا نوشته می‌شود تا ngDoCheck ببیند.
+   */
+  override ngOnChanges(changes: SimpleChanges): void {
+    super.ngOnChanges(changes);
+    const { moDataList, allColumns } = changes;
+    if (allColumns) {
+      this.allColumns = allColumns.currentValue;
+    }
+    if (moDataList) {
+      this.moDataList = moDataList.currentValue;
+    }
+  }
+
   ngDoCheck(): void {
     const rows = this.moDataList;
     if (!rows) {
@@ -52,7 +76,9 @@ export class NewsCardComponent extends BaseComponent implements OnInit, DoCheck 
     }
   }
 
-  onOpen(): void {
+  onOpen(event?: Event): void {
+    // داخل کاشی گزارش، کلیک به کاشی هم می‌رسد و فرمان برنامه‌ی کاشی را هم اجرا می‌کند.
+    event?.stopPropagation();
     const item = this.latest();
     if (item) {
       openNews(item, this.newsViewName || DEFAULT_NEWS_VIEW);
