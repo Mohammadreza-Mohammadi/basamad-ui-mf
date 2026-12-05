@@ -56,7 +56,7 @@
         <span class="bu-tk-row__meta">
           <span class="bu-tk-status" [attr.data-s]="t.status">{{ statusTitle(t) }}</span>
           @if (t.priority === 3) { <span class="bu-tk-prio">فوری</span> }
-          @if (t.number) { <span>#{{ fa(t.number) }}</span> }
+          @if (t.number) { <bdi dir="ltr">#{{ fa(t.number) }}</bdi> }
           @if (t.category) { <span>{{ t.category }}</span> }
         </span>
         <span class="bu-tk-row__foot">
@@ -78,7 +78,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
     </button>
     @if (detail(); as d) {
-    <span class="bu-tk-bar__title">تیکت #{{ fa(d.ticket.number) }}</span>
+    <span class="bu-tk-bar__title">تیکت <bdi dir="ltr">#{{ fa(d.ticket.number) }}</bdi></span>
     <span class="bu-tk-status" [attr.data-s]="d.ticket.status">{{ statusTitle(d.ticket) }}</span>
     }
   </header>
