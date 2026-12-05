@@ -87,8 +87,11 @@
   }
 
   small {
+    overflow: hidden;
     color: var(--mv-muted);
     font-size: var(--sapFontSmallSize, 0.75rem);
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }
 

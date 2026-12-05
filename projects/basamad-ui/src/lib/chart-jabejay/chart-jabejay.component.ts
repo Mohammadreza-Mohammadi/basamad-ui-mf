@@ -211,7 +211,7 @@ export class ChartJabejayComponent extends ReportViewBaseComponent<ChartJabejayS
   get boundaryTitle(): string {
     if (!this.period) return '';
     const factory = (this.period.factory || '').trim();
-    return `${factory ? factory + ' · ' : ''}روز کاری از ساعت ۱۷ روز قبل`;
+    return `${factory ? factory + ' · ' : ''}روز کاری ۱۷ تا ۱۷`;
   }
 
   fa(value: number): string { return this.faNumber.format(Math.round(Number(value) || 0)); }
@@ -443,7 +443,9 @@ export class ChartJabejayComponent extends ReportViewBaseComponent<ChartJabejayS
           axisLabel: { interval: 0, color: c.muted, fontSize: 11, lineHeight: 14, hideOverlap: false },
         },
         yAxis: {
+          // خط هدف (markLine) بیرون از بازه‌ی محور دیده نمی‌شود؛ سقف محور دست‌کم هدف است.
           type: 'value', min: 0, minInterval: 1, splitNumber: 3,
+          max: flatTarget ? (v: { max: number }) => Math.max(v.max, Math.ceil(flatTarget * 1.15)) : undefined,
           axisLabel: { color: c.muted, fontSize: 10, formatter: (v: number) => this.fa(v) },
           splitLine: { lineStyle: { color: c.line, type: 'dashed' } },
         },
@@ -457,11 +459,13 @@ export class ChartJabejayComponent extends ReportViewBaseComponent<ChartJabejayS
               const ratio = bucket.target > 0 ? bucket.actual / bucket.target : null;
               const color = inProgress ? c.brand
                 : ratio === null ? c.brand : ratio >= 0.9 ? c.good : ratio >= 0.7 ? c.warn : c.bad;
+              // ستونِ صفر با گوشه‌ی گرد یک نقطه می‌کشد؛ صفر بی گوشه و بی حاشیه.
+              const radius = bucket.actual > 0 ? [6, 6, 0, 0] : 0;
               return {
                 value: bucket.actual,
-                itemStyle: inProgress
-                  ? { color: this.alpha(color, 0.35), borderColor: color, borderWidth: 1.5, borderType: 'dashed', borderRadius: [6, 6, 0, 0] }
-                  : { color, borderRadius: [6, 6, 0, 0] },
+                itemStyle: inProgress && bucket.actual > 0
+                  ? { color: this.alpha(color, 0.35), borderColor: color, borderWidth: 1.5, borderType: 'dashed', borderRadius: radius }
+                  : { color, borderRadius: radius, borderWidth: 0 },
               };
             }),
             label: {

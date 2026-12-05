@@ -42,7 +42,7 @@
       <li *ngFor="let row of kilnRows" [attr.data-tone]="row.tone" (click)="scrollToKiln(row.id)">
         <span class="mv-kiln-name">{{ row.name }}</span>
         <span class="mv-kiln-meter" aria-hidden="true"><i [style.width.%]="meter(row.ratio)"></i></span>
-        <span class="mv-kiln-num">{{ fa(row.actual) }}<em>/{{ fa(row.target) }}</em></span>
+        <span class="mv-kiln-num">{{ fa(row.actual) }} <em>از {{ fa(row.target) }}</em></span>
       </li>
     </ul>
   </div>
