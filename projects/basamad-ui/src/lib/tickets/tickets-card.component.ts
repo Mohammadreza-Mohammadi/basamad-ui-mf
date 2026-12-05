@@ -60,9 +60,25 @@ export class TicketsCardComponent extends BaseComponent implements OnInit {
   onOpen(event?: Event): void {
     // داخل کاشی، کلیک به فرمان کاشی نرسد
     event?.stopPropagation();
-    // پشتیبانی در میزکار است و /home ندارد: صفحه‌ی منوی میزکار
-    const route = this.counts()?.isSupport && this.counts()?.pageRoute ? this.counts()!.pageRoute! : this.ticketsPageRoute;
-    this._router.navigateByUrl(route || DEFAULT_TICKETS_PAGE_ROUTE);
+    // پشتیبانی در میزکار است و /home ندارد: صفحه‌ی منوی میزکار (آدرس از سرور، وگرنه از لینک همان منو)
+    if (this.counts()?.isSupport) {
+      const route = this.counts()?.pageRoute || this._menuRoute();
+      if (route) {
+        this._router.navigateByUrl(route);
+        return;
+      }
+    }
+    this._router.navigateByUrl(this.ticketsPageRoute || DEFAULT_TICKETS_PAGE_ROUTE);
+  }
+
+  /** لینک ِ «تیکت‌های پشتیبانی» در منوی میزکار (#/application/report/…)؛ null اگر در صفحه نیست. */
+  private _menuRoute(): string | null {
+    const title = 'تیکت‌های پشتیبانی';
+    const link = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href*="/report/"]')).find(
+      (a) => a.textContent?.trim() === title || decodeURIComponent(a.getAttribute('href') || '').includes('__' + title)
+    );
+    const href = link?.getAttribute('href');
+    return href && href.startsWith('#') ? decodeURIComponent(href.substring(1)) : null;
   }
 
   onNew(event: Event): void {
