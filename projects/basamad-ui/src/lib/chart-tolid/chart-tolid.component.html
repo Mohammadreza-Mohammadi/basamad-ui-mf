@@ -1,0 +1,62 @@
+<section class="mv" dir="rtl">
+  <div class="mv-seg" role="tablist" aria-label="بازه‌ی نمودار">
+    <button type="button" role="tab" *ngFor="let item of modes" [class.active]="item.value === mode"
+      [attr.aria-selected]="item.value === mode" [disabled]="loading && item.value !== mode"
+      (click)="setMode(item.value)">{{ item.label }}</button>
+  </div>
+
+  <div class="mv-nav">
+    <button type="button" class="mv-arrow" (click)="previousPeriod()" [disabled]="loading || periodsAgo >= maxPeriodsAgo"
+      [attr.aria-label]="periodName + ' قبل'" [title]="periodName + ' قبل'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+    </button>
+    <div class="mv-period">
+      <strong>{{ periodTitle || 'تولید کوره‌ها' }}</strong>
+      <small *ngIf="period">{{ boundaryTitle }}</small>
+    </div>
+    <button type="button" class="mv-arrow" (click)="nextPeriod()" [disabled]="loading || periodsAgo === 0"
+      [attr.aria-label]="periodName + ' بعد'" [title]="periodName + ' بعد'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+    </button>
+  </div>
+
+  <p class="mv-state" *ngIf="loading && !period">در حال دریافت تولید…</p>
+  <p class="mv-state mv-state--error" *ngIf="error">{{ error }}</p>
+  <p class="mv-state" *ngIf="!loading && !error && !period">کوره‌ای برای نمایش نیست.</p>
+
+  <div class="mv-summary" *ngIf="period && visibleKilns.length" [attr.data-tone]="summary.tone" [class.is-loading]="loading">
+    <div class="mv-summary-top">
+      <span class="mv-label">تولید {{ periodName }}{{ period.isComplete ? '' : ' تا این لحظه' }}</span>
+      <span class="mv-badge" *ngIf="summary.deltaText">{{ summary.deltaText }}</span>
+    </div>
+    <div class="mv-total">
+      <strong>{{ fa(summary.bricks) }}</strong>
+      <span>قالب · {{ fa(summary.chambers) }} قمیر پخته</span>
+    </div>
+    <small class="mv-full" *ngIf="summary.previousText">{{ summary.previousText }}</small>
+
+    <ul class="mv-products" *ngIf="productRows.length">
+      <li *ngFor="let row of productRows" [style.--c]="row.color">
+        <span class="mv-dot" aria-hidden="true"></span>
+        <span class="mv-product-name">{{ row.name }}</span>
+        <span class="mv-kiln-meter" aria-hidden="true"><i [style.width.%]="row.share * 100"></i></span>
+        <span class="mv-kiln-num">{{ fa(row.bricks) }} <em>{{ pct(row.share) }}</em></span>
+      </li>
+    </ul>
+
+    <ul class="mv-kilns" *ngIf="kilnRows.length > 1">
+      <li *ngFor="let row of kilnRows" (click)="scrollToKiln(row.id)">
+        <span class="mv-kiln-name">{{ row.name }}</span>
+        <span class="mv-kiln-meter" aria-hidden="true"><i [style.width.%]="row.share * 100"></i></span>
+        <span class="mv-kiln-num">{{ fa(row.bricks) }} <em>{{ fa(row.chambers) }} قمیر</em></span>
+      </li>
+    </ul>
+
+    <small class="mv-note">
+      برآورد از جابجایی‌ها: هر قمیرِ پخته × «تعداد بر قمیر» محصولش.<ng-container *ngIf="summary.unresolved">
+      {{ fa(summary.unresolved) }} قمیر بی محصولِ مشخص شمرده نشد.</ng-container>
+    </small>
+  </div>
+
+  <div #chartsHost class="mv-charts" [class.is-loading]="loading"></div>
+</section>
