@@ -443,9 +443,9 @@ export class ChartJabejayComponent extends ReportViewBaseComponent<ChartJabejayS
           axisLabel: { interval: 0, color: c.muted, fontSize: 11, lineHeight: 14, hideOverlap: false },
         },
         yAxis: {
-          // خط هدف (markLine) بیرون از بازه‌ی محور دیده نمی‌شود؛ سقف محور دست‌کم هدف است.
+          // خط هدف (markLine) بیرون از بازه‌ی محور دیده نمی‌شود؛ سقف محور بالای هدف و با گام‌های گرد.
           type: 'value', min: 0, minInterval: 1, splitNumber: 3,
-          max: flatTarget ? (v: { max: number }) => Math.max(v.max, Math.ceil(flatTarget * 1.15)) : undefined,
+          ...(flatTarget ? this.niceAxis(Math.max(flatTarget, ...buckets.map((b) => Number(b.actual) || 0)), flatTarget) : {}),
           axisLabel: { color: c.muted, fontSize: 10, formatter: (v: number) => this.fa(v) },
           splitLine: { lineStyle: { color: c.line, type: 'dashed' } },
         },
@@ -463,6 +463,8 @@ export class ChartJabejayComponent extends ReportViewBaseComponent<ChartJabejayS
               const radius = bucket.actual > 0 ? [6, 6, 0, 0] : 0;
               return {
                 value: bucket.actual,
+                // برچسب «۰» با formatter ِ خالی هم کشیده می‌شد؛ روی ستون صفر خاموش است.
+                label: { show: bucket.actual > 0 },
                 itemStyle: inProgress && bucket.actual > 0
                   ? { color: this.alpha(color, 0.35), borderColor: color, borderWidth: 1.5, borderType: 'dashed', borderRadius: radius }
                   : { color, borderRadius: radius, borderWidth: 0 },
@@ -490,6 +492,16 @@ export class ChartJabejayComponent extends ReportViewBaseComponent<ChartJabejayS
       });
     }
     requestAnimationFrame(() => this.resizeCharts());
+  }
+
+  /** محور ۰ تا بالای هدف با ۳–۴ گام گرد (۱، ۲، ۵ × ۱۰ⁿ)؛ هدف به سقف نمی‌چسبد. */
+  private niceAxis(dataMax: number, target: number): { max: number; interval: number } {
+    const raw = Math.max(1, dataMax / 3);
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = Math.max(1, ([1, 2, 5, 10].find((m) => m * pow >= raw) ?? 10) * pow);
+    let max = Math.ceil(dataMax / step) * step;
+    if (max - target < step * 0.3) max += step;
+    return { max, interval: step };
   }
 
   /** #rrggbb یا rgb(...) را با شفافیت برمی‌گرداند؛ هر شکل دیگری بی تغییر. */
