@@ -74,6 +74,8 @@ export interface TicketCounts {
   isSupport: boolean;
   queue: number;
   unassigned: number;
+  /** فقط پشتیبانی: آدرس ِ صفحه‌ی تیکت‌ها در میزکار. */
+  pageRoute?: string | null;
 }
 
 export interface NewTicket {

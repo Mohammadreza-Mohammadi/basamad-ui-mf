@@ -22,7 +22,8 @@ module.exports = withNativeFederation({
         './NewsCard':                   './projects/basamad-ui/src/lib/news/news-card.component.ts',
         './NewsPage':                   './projects/basamad-ui/src/lib/news/news-page.component.ts',
         './TicketsPage':                './projects/basamad-ui/src/lib/tickets/tickets-page.component.ts',
-        './TicketsCard':                './projects/basamad-ui/src/lib/tickets/tickets-card.component.ts'
+        './TicketsCard':                './projects/basamad-ui/src/lib/tickets/tickets-card.component.ts',
+        './TicketView':                 './projects/basamad-ui/src/lib/tickets/ticket-view.component.ts'
     },
 
     // این فهرست باید دقیقاً با host یکی بمونه تا نمونه‌ی Angular/rxjs/barsa مشترک بمونه (رفع NG0203/NG0201).

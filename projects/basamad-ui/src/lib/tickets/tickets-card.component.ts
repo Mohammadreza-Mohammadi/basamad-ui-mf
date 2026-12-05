@@ -57,7 +57,9 @@ export class TicketsCardComponent extends BaseComponent implements OnInit {
   onOpen(event?: Event): void {
     // داخل کاشی، کلیک به فرمان کاشی نرسد
     event?.stopPropagation();
-    this._router.navigateByUrl(this.ticketsPageRoute || DEFAULT_TICKETS_PAGE_ROUTE);
+    // پشتیبانی در میزکار است و /home ندارد: صفحه‌ی منوی میزکار
+    const route = this.counts()?.isSupport && this.counts()?.pageRoute ? this.counts()!.pageRoute! : this.ticketsPageRoute;
+    this._router.navigateByUrl(route || DEFAULT_TICKETS_PAGE_ROUTE);
   }
 
   onNew(event: Event): void {

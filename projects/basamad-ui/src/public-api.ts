@@ -23,7 +23,8 @@ import {
     NewsCardComponent,
     NewsPageComponent,
     TicketsPageComponent,
-    TicketsCardComponent
+    TicketsCardComponent,
+    TicketViewComponent
 } from './lib/components';
 
 export type ComponentMap = { [key: string]: Type<unknown> };
@@ -44,5 +45,6 @@ export const COMPONENT_MAP: ComponentMap = {
     NewsCard:                     NewsCardComponent,
     NewsPage:                     NewsPageComponent,
     TicketsPage:                  TicketsPageComponent,
-    TicketsCard:                  TicketsCardComponent
+    TicketsCard:                  TicketsCardComponent,
+    TicketView:                   TicketViewComponent
 };

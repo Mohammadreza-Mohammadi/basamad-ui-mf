@@ -13,8 +13,10 @@
       @if (counts()) { {{ summary() }} } @else if (failed()) { پشتیبانی و پیگیری درخواست‌ها } @else { … }
     </div>
   </div>
+  @if (!counts()?.isSupport) {
   <button type="button" class="bu-tk-card__new" (click)="onNew($event)">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
     جدید
   </button>
+  }
 </article>

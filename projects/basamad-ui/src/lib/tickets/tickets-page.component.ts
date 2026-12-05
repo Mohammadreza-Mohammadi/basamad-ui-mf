@@ -10,6 +10,7 @@ import {
   signal
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { NEVER, Observable } from 'rxjs';
 import { BaseComponent, PortalService } from 'barsa-novin-ray-core';
 
 import {
@@ -46,6 +47,18 @@ type View = 'list' | 'detail' | 'new';
 export class TicketsPageComponent extends BaseComponent implements OnInit {
   /** با «new» صفحه مستقیم روی فرم تیکت تازه باز می‌شود. */
   @Input() startView: View | '' = '';
+  /**
+   * «page»: صفحه‌ی تیکت‌ها (منو، صفحه‌ی پورتال، فرم «صفحه تيكت»).
+   * «ticket»: داخل فرم ِ خود ِ یک تیکت (نمای «نماي مشاهده تيكت»): همان تیکت، یا فرم تیکت تازه اگر رکورد جدید است.
+   */
+  @Input() hostMode: 'page' | 'ticket' = 'page';
+
+  // وقتی این کامپوننت به‌جای فرم ِ یک نما نشسته، فرم این‌ها را می‌دهد و این سه را می‌خواند.
+  FormPanelCtrlr: any;
+  context: any;
+  readonly mo$: Observable<unknown> = NEVER;
+  readonly title$: Observable<string> = NEVER;
+  readonly forceClose$: Observable<void> = NEVER;
 
   @ViewChild('thread') private _thread?: ElementRef<HTMLElement>;
 
@@ -192,8 +205,20 @@ export class TicketsPageComponent extends BaseComponent implements OnInit {
       return;
     }
     const query = this._route?.snapshot.queryParamMap;
-    const wanted = query?.get('ticket');
-    if (this.startView === 'new' || query?.get('new') === '1') {
+    let wanted = query?.get('ticket') || null;
+    let startNew = this.startView === 'new' || query?.get('new') === '1';
+    if (this.hostMode === 'ticket') {
+      // رکورد ِ فرم میزبان: ذخیره‌شده ⇒ همان تیکت؛ تازه ⇒ فرم ثبت
+      const mo = this.FormPanelCtrlr?.Mo ?? this.context?.Mo ?? null;
+      if (mo?.Id && !mo.IsNew && mo.Id !== '0') {
+        wanted = String(mo.Id);
+      } else {
+        startNew = true;
+      }
+    } else if (this.meta()?.isSupport && !wanted) {
+      this.scope.set('queue');
+    }
+    if (startNew) {
       this.newTicket();
     }
     await this.reload();
