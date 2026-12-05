@@ -55,6 +55,7 @@ button:disabled {
   gap: 0.5rem;
 
   &__title {
+    flex: 1;
     margin: 0;
     font-family: var(--sapFontBoldFamily, inherit);
     font-size: var(--sapFontHeader4Size, 1.125rem);

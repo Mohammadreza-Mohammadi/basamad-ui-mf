@@ -3,6 +3,11 @@
   <!-- ───────── فهرست ───────── -->
   @case ('list') {
   <header class="bu-tk-head">
+    @if (inWorkspace() && hostMode === 'page') {
+    <button type="button" class="bu-tk-icon" aria-label="بازگشت" (click)="leave()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </button>
+    }
     <h2 class="bu-tk-head__title">تیکت‌ها</h2>
     <button type="button" class="bu-tk-btn bu-tk-btn--primary" (click)="newTicket()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -42,7 +47,7 @@
       <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
       <path d="M13 5v2M13 17v2M13 11v2" />
     </svg>
-    {{ state() === 'open' ? 'تیکت بازی ندارید.' : 'تیکت بسته‌ای نیست.' }}
+    {{ state() === 'closed' ? 'تیکت بسته‌ای نیست.' : scope() === 'queue' ? 'صف پشتیبانی خالی است.' : 'تیکت بازی ندارید.' }}
   </div>
   } @else {
   <ul class="bu-tk-list">

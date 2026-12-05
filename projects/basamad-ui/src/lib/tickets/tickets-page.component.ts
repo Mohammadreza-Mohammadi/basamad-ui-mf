@@ -9,7 +9,7 @@ import {
   inject,
   signal
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NEVER, Observable } from 'rxjs';
 import { BaseComponent, PortalService } from 'barsa-novin-ray-core';
 
@@ -64,6 +64,10 @@ export class TicketsPageComponent extends BaseComponent implements OnInit {
 
   private readonly _api = new TicketApi(inject(PortalService));
   private readonly _route = inject(ActivatedRoute, { optional: true });
+  private readonly _router = inject(Router);
+
+  /** در میزکار (#/application/…، مثل منوی پشتیبانی) صفحه دکمه‌ی بازگشت خودش را لازم دارد؛ در خانه‌ی موبایل منوی پایین هست. */
+  readonly inWorkspace = signal(typeof location !== 'undefined' && (location.hash || '').startsWith('#/application'));
 
   readonly view = signal<View>('list');
   readonly meta = signal<TicketInit | null>(null);
@@ -136,6 +140,15 @@ export class TicketsPageComponent extends BaseComponent implements OnInit {
       this.actionError.set(ticketErrorMessage(err));
     } finally {
       this.detailLoading.set(false);
+    }
+  }
+
+  /** خروج از صفحه‌ی تیکت‌ها در میزکار: صفحه‌ی قبل، وگرنه خانه‌ی میزکار. */
+  leave(): void {
+    if (history.length > 1) {
+      history.back();
+    } else {
+      this._router.navigateByUrl('/application');
     }
   }
 
