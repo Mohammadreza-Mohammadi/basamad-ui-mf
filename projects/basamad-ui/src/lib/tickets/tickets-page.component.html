@@ -168,12 +168,12 @@
     <div class="bu-tk-field">
       <span>دسته</span>
       <div class="bu-tk-pick">
-        @for (c of meta()!.categories; track c.id) {
+        @for (c of meta()!.categories; track c.value) {
         <button
           type="button"
           class="bu-tk-chip"
-          [class.is-on]="draft().categoryId === c.id"
-          (click)="patchDraft({ categoryId: draft().categoryId === c.id ? null : c.id })"
+          [class.is-on]="draft().category === c.value"
+          (click)="patchDraft({ category: draft().category === c.value ? 0 : c.value })"
         >
           {{ c.title }}
         </button>

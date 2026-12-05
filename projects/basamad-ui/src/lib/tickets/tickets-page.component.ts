@@ -64,7 +64,7 @@ export class TicketsPageComponent extends BaseComponent implements OnInit {
   readonly busy = signal(false);
   readonly actionError = signal('');
   readonly replyText = signal('');
-  readonly draft = signal<NewTicket>({ subject: '', description: '', priority: 2, categoryId: null });
+  readonly draft = signal<NewTicket>({ subject: '', description: '', priority: 2, category: 0 });
 
   readonly isSupport = computed(() => this.meta()?.isSupport === true);
   readonly needsMeCount = computed(() => this.items().filter((t) => t.needsMe).length);
@@ -153,7 +153,7 @@ export class TicketsPageComponent extends BaseComponent implements OnInit {
   }
 
   newTicket(): void {
-    this.draft.set({ subject: '', description: '', priority: 2, categoryId: null });
+    this.draft.set({ subject: '', description: '', priority: 2, category: 0 });
     this.actionError.set('');
     this.view.set('new');
   }

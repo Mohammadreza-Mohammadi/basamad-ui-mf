@@ -23,8 +23,9 @@ export interface TicketOption {
   title: string;
 }
 
+/** مقدار ِ فیلد شمارشی ِ «دسته» (نه شناسه‌ی رکورد). */
 export interface TicketCategory {
-  id: string;
+  value: number;
   title: string;
 }
 
@@ -79,7 +80,8 @@ export interface NewTicket {
   subject: string;
   description: string;
   priority: number;
-  categoryId: string | null;
+  /** مقدار ِ «دسته»؛ 0 یعنی بدون دسته. */
+  category: number;
 }
 
 export class TicketApi {
@@ -98,8 +100,7 @@ export class TicketApi {
   }
 
   create(t: NewTicket): Promise<TicketSummary> {
-    // دسته‌ی خالی ⇒ 0 (پارامتر long)
-    return this._call<{ ticket: TicketSummary }>('Ticket_Create', [t.subject, t.description, t.priority, t.categoryId || 0]).then(
+    return this._call<{ ticket: TicketSummary }>('Ticket_Create', [t.subject, t.description, t.priority, t.category || 0]).then(
       (r) => r.ticket
     );
   }
