@@ -1,0 +1,52 @@
+<section class="mv" dir="rtl">
+  <div class="mv-seg" role="tablist" aria-label="بازه‌ی نمودار">
+    <button type="button" role="tab" *ngFor="let item of modes" [class.active]="item.value === mode"
+      [attr.aria-selected]="item.value === mode" [disabled]="loading && item.value !== mode"
+      (click)="setMode(item.value)">{{ item.label }}</button>
+  </div>
+
+  <div class="mv-nav">
+    <button type="button" class="mv-arrow" (click)="previousPeriod()" [disabled]="loading || periodsAgo >= maxPeriodsAgo"
+      [attr.aria-label]="periodName + ' قبل'" [title]="periodName + ' قبل'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+    </button>
+    <div class="mv-period">
+      <strong>{{ periodTitle || 'مصرف گاز' }}</strong>
+      <small *ngIf="period">{{ boundaryTitle }}</small>
+    </div>
+    <button type="button" class="mv-arrow" (click)="nextPeriod()" [disabled]="loading || periodsAgo === 0"
+      [attr.aria-label]="periodName + ' بعد'" [title]="periodName + ' بعد'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+    </button>
+  </div>
+
+  <p class="mv-state" *ngIf="loading && !period">در حال دریافت مصرف گاز…</p>
+  <p class="mv-state mv-state--error" *ngIf="error">{{ error }}</p>
+  <p class="mv-state" *ngIf="!loading && !error && !period">کارخانه‌ای برای نمایش نیست.</p>
+
+  <div class="mv-summary" *ngIf="period" [attr.data-tone]="summary.tone" [class.is-loading]="loading">
+    <div class="mv-summary-top">
+      <span class="mv-label">مصرف گاز {{ periodName }}{{ period.isComplete ? '' : ' تا این لحظه' }}</span>
+      <span class="mv-badge" *ngIf="summary.deltaText">{{ summary.deltaText }}</span>
+    </div>
+    <div class="mv-total">
+      <strong>{{ fa(summary.total) }}</strong>
+      <span>{{ unit }} · {{ fa(summary.readings) }} قرائت</span>
+    </div>
+    <small class="mv-full" *ngIf="summary.previousText">{{ summary.previousText }}</small>
+    <small class="mv-full" *ngIf="summary.dailyText">{{ summary.dailyText }}</small>
+
+    <div class="mv-record">
+      <p class="mv-note" *ngIf="noReadingsAtAll">هنوز قرائتی برای این کارخانه ثبت نشده؛ نمودار از اولین قرائت پر می‌شود.</p>
+      <p class="mv-note" *ngIf="!noReadingsAtAll && summary.lastText">{{ summary.lastText }}</p>
+    </div>
+  </div>
+
+  <article class="mv-kiln" [hidden]="!period" [class.is-loading]="loading">
+    <div class="mv-kiln-head">
+      <b>{{ mode === 0 ? 'مصرف روزانه' : mode === 1 ? 'مصرف هفتگی' : 'مصرف ماهانه' }}</b>
+      <span>{{ unit }}</span>
+    </div>
+    <div #chartHost class="mv-kiln-chart"></div>
+  </article>
+</section>
