@@ -50,6 +50,7 @@ import {
   TicketsPageComponent,
   TicketsCardComponent,
   TicketViewComponent,
+  AlertsPanelComponent,
 } from './components';
 import { FundamentalNgxCoreModule } from '@fundamental-ngx/core';
 import { FormModule } from '@fundamental-ngx/core/form';
@@ -80,7 +81,8 @@ const components = [
   NewsPageComponent,
   TicketsPageComponent,
   TicketsCardComponent,
-  TicketViewComponent
+  TicketViewComponent,
+  AlertsPanelComponent
 ];
 // Building blocks of CookingCharts; declared here but not dynamic entry points.
 const cookingParts = [CookingOverviewComponent, CookingDetailComponent, CookingChartComponent, CookingNodeDialogComponent];
