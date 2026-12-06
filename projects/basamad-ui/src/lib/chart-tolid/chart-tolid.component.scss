@@ -18,6 +18,10 @@
   gap: 0.75rem;
   padding: 0.25rem 0 0.75rem;
   color: var(--mv-text);
+
+  // آیتم grid پیش‌فرض min-width: auto دارد: بوم ِ قبلی ِ نمودار ستون را باز نگه می‌داشت و با تنگ شدن عرض
+  // (چرخش گوشی، باریک کردن پنجره) صفحه افقی اسکرول می‌خورد.
+  > * { min-width: 0; }
 }
 
 // ---------------------------------------------------------------- بازه: هفته / ماه / سال
@@ -263,6 +267,7 @@
 
 :host ::ng-deep {
   .mv-kiln {
+    min-width: 0;
     padding: 0.75rem 0.75rem 0.25rem;
     border: 1px solid var(--mv-line);
     border-radius: 1rem;

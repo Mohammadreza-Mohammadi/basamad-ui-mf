@@ -436,37 +436,42 @@ export class ChartTolidComponent extends ReportViewBaseComponent<ChartTolidSetti
       const usedSet = new Set<number>();
       for (const bucket of buckets) for (const part of bucket.products || []) usedSet.add(part.p);
       const used = [...usedSet].sort((a, b) => a - b);
-      // بالاترین تکه‌ی هر ستون گوشه‌ی گرد و برچسب جمع می‌گیرد.
+      // بالاترین تکه‌ی هر ستون گوشه‌ی گرد می‌گیرد.
       const topOf = buckets.map((bucket) => [...used].reverse().find((index) => value(bucket, index) > 0));
 
       const series: any[] = used.map((productIndex) => {
         const color = this.productColor(productIndex);
         return {
           name: this.productName(productIndex), type: 'bar', stack: 'bricks', barMaxWidth: 28, barCategoryGap: '30%',
-          // نمای سال در کارت باریک: «۲٫۲ میلیون» ِ ستون‌های کنار هم روی هم می‌افتند؛ برچسبِ هم‌پوشان پنهان (عدد در tooltip هست).
-          labelLayout: { hideOverlap: true },
           data: buckets.map((bucket, i) => {
             if (!bucket.started) return { value: null };
             const v = value(bucket, productIndex);
-            const top = topOf[i] === productIndex;
-            const radius = top ? [4, 4, 0, 0] : 0;
+            const radius = topOf[i] === productIndex ? [4, 4, 0, 0] : 0;
             return {
               value: v || null,
-              label: { show: top && bucket.bricks > 0 },
               itemStyle: !bucket.complete
                 ? { color: this.alpha(color, 0.35), borderColor: color, borderWidth: 1.5, borderType: 'dashed', borderRadius: radius }
                 : { color, borderColor: c.card, borderWidth: 1, borderRadius: radius },
             };
           }),
-          label: {
-            show: false, position: 'top', fontSize: 11, color: c.text,
-            formatter: (p: any) => this.compact(buckets[p.dataIndex]?.bricks ?? 0),
-          },
         };
       });
       if (!series.length) {
         // بی تولید: محور خالی با «۰» تا کاربر بداند بازه خالی است، نه خراب.
         series.push({ name: 'تولید', type: 'bar', data: buckets.map((b) => (b.started ? 0 : null)), itemStyle: { color: c.brand } });
+      } else {
+        // برچسب جمع در سری جدا و بالاتر از همه‌ی ستون‌ها (z): در کارت باریک ِ نمای سال «۲٫۲ میلیون» زیر ستون بلندترِ
+        // کناری می‌رفت. برچسبِ هم‌پوشان با برچسب دیگر پنهان می‌شود؛ عدد در tooltip هست.
+        series.push({
+          name: 'جمع', type: 'scatter', symbolSize: 0, silent: true, z: 10, tooltip: { show: false },
+          labelLayout: { hideOverlap: true },
+          data: buckets.map((bucket) => (bucket.started && bucket.bricks > 0 ? bucket.bricks : null)),
+          label: {
+            show: true, position: 'top', distance: 4, fontSize: 11, color: c.text,
+            textBorderColor: c.card, textBorderWidth: 2,
+            formatter: (p: any) => this.compact(Number(p.value) || 0),
+          },
+        });
       }
 
       chart.setOption({
