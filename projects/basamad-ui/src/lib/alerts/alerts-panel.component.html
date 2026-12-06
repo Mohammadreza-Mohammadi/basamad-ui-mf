@@ -1,0 +1,80 @@
+<div class="bu-al" dir="rtl">
+  @if (view(); as vm) {
+  <div class="bu-al__head" [class.bu-al__head--calm]="vm.calm" role="status">
+    <span class="bu-al__head-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        @if (vm.calm) {
+        <!-- lucide circle-check (ISC) -->
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+        } @else {
+        <!-- lucide triangle-alert (ISC) -->
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+        <path d="M12 9v4M12 17h.01" />
+        }
+      </svg>
+    </span>
+    <span class="bu-al__headline">{{ vm.headline }}</span>
+  </div>
+
+  @if (vm.active.length) {
+  <section>
+    <h3 class="bu-al__title">هشدارهای فعال</h3>
+    <div class="bu-al__list">
+      @for (row of vm.active; track row.key) {
+      <button type="button" class="bu-al__row" (click)="onOpenKiln(row.kiln, $event)">
+        <span class="bu-al__dot bu-al__dot--error" aria-hidden="true"></span>
+        <span class="bu-al__body">
+          <span class="bu-al__name">{{ row.title }}</span>
+          <span class="bu-al__sub">{{ row.detail }}</span>
+        </span>
+        <svg class="bu-al__go" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      </button>
+      }
+    </div>
+  </section>
+  }
+
+  @if (vm.kilns.length) {
+  <section>
+    <h3 class="bu-al__title">ارتباط کوره‌ها</h3>
+    <div class="bu-al__list">
+      @for (row of vm.kilns; track row.kiln.id) {
+      <button type="button" class="bu-al__row" (click)="onOpenKiln(row.kiln, $event)">
+        <span class="bu-al__dot" [class]="'bu-al__dot--' + row.tone" aria-hidden="true"></span>
+        <span class="bu-al__body">
+          <span class="bu-al__name">{{ row.title }}</span>
+          <span class="bu-al__sub" [class.bu-al__sub--error]="row.tone === 'error'">{{ row.status }}</span>
+        </span>
+        <svg class="bu-al__go" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      </button>
+      }
+    </div>
+  </section>
+  }
+
+  @if (vm.recurring.length) {
+  <section>
+    <h3 class="bu-al__title">هشدارهای تکراری</h3>
+    <div class="bu-al__list">
+      @for (row of vm.recurring; track row.key) {
+      <button type="button" class="bu-al__row" (click)="onOpenKiln(row.kiln, $event)">
+        <span class="bu-al__dot bu-al__dot--warn" aria-hidden="true"></span>
+        <span class="bu-al__body">
+          <span class="bu-al__name">{{ row.title }}</span>
+          <span class="bu-al__sub">{{ row.detail }}</span>
+        </span>
+        <svg class="bu-al__go" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      </button>
+      }
+    </div>
+  </section>
+  } } @else if (error()) {
+  <div class="bu-al__message" role="alert">
+    <span>{{ error() }}</span>
+    <button type="button" class="bu-al__retry" (click)="load($event)">تلاش دوباره</button>
+  </div>
+  } @else {
+  <div class="bu-al__message">در حال دریافت وضعیت کوره‌ها…</div>
+  }
+</div>

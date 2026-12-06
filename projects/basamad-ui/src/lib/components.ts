@@ -21,3 +21,4 @@ export { NewsPageComponent } from './news/news-page.component';
 export { TicketsPageComponent } from './tickets/tickets-page.component';
 export { TicketsCardComponent } from './tickets/tickets-card.component';
 export { TicketViewComponent } from './tickets/ticket-view.component';
+export { AlertsPanelComponent } from './alerts/alerts-panel.component';
