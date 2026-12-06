@@ -87,7 +87,6 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
   private resizeObserver?: ResizeObserver;
   private requestNumber = 0;
   private factoryId = '';
-  private recordOpen = false;
   private readonly faNumber = new Intl.NumberFormat('fa-IR');
   private readonly faOneDecimal = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 });
   private readonly monthNames = [
@@ -146,11 +145,6 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
     super.onVisible();
     this.resizeChart();
     requestAnimationFrame(() => this.resizeChart());
-    // برگشت از فرم ثبت قرائت (اگر رویداد ذخیره نرسید)
-    if (this.recordOpen) {
-      this.recordOpen = false;
-      void this.loadPeriod();
-    }
   }
 
   override ngOnDestroy(): void {
@@ -178,28 +172,6 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
     this.mode = mode;
     this.periodsAgo = 0;
     void this.loadPeriod();
-  }
-
-  get canRecord(): boolean {
-    const bw = (window as any).Bw;
-    return !!this.period?.readingTypeId && typeof bw?.Form?.Show === 'function';
-  }
-
-  /** فرم تازه‌ی «مصرف گاز» (ثبت قرائت)؛ بعد از ذخیره یا بستن، نمودار دوباره خوانده می‌شود. */
-  recordReading(): void {
-    const bw = (window as any).Bw;
-    const typeDefId = this.period?.readingTypeId;
-    if (!typeDefId || typeof bw?.Form?.Show !== 'function') return;
-    const events = (window as any).Ul?.FormPanelCtrlr?.EventEnum ?? {};
-    const reload = (): void => {
-      this.recordOpen = false;
-      setTimeout(() => { if (!this.destroyed) void this.loadPeriod(); }, 400);
-    };
-    const handlers: Record<string, () => void> = {};
-    if (events.AfterSave) handlers[events.AfterSave] = reload;
-    if (events.AfterClose) handlers[events.AfterClose] = reload;
-    this.recordOpen = true;
-    bw.Form.Show({ TypeDefId: typeDefId, EventHandlers: handlers });
   }
 
   get maxPeriodsAgo(): number { return this.mode === 0 ? 520 : this.mode === 1 ? 240 : 100; }

@@ -39,10 +39,6 @@
     <div class="mv-record">
       <p class="mv-note" *ngIf="noReadingsAtAll">هنوز قرائتی برای این کارخانه ثبت نشده؛ نمودار از اولین قرائت پر می‌شود.</p>
       <p class="mv-note" *ngIf="!noReadingsAtAll && summary.lastText">{{ summary.lastText }}</p>
-      <button type="button" class="mv-action" *ngIf="canRecord" (click)="recordReading()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        ثبت قرائت کنتور
-      </button>
     </div>
   </div>
 
