@@ -1,0 +1,307 @@
+// رنگ‌ها از تم سازمانی (--org-* و --sap*)؛ مقدار بعد از ویرگول فقط پیش‌فرض است.
+:host {
+  display: block;
+  background: transparent;
+  --mv-good: var(--sapPositiveColor, #2e7d32);
+  --mv-warn: var(--sapCriticalColor, #c77700);
+  --mv-bad: var(--sapNegativeColor, #c62828);
+  --mv-brand: var(--org-primary, #b55a13);
+  --mv-card: var(--sapTile_Background, #fff);
+  --mv-line: var(--sapGroup_ContentBorderColor, #e5e0da);
+  --mv-muted: var(--sapContent_LabelColor, #6b6259);
+  --mv-text: var(--sapTextColor, #2e2e2e);
+  --mv-track: color-mix(in srgb, var(--mv-muted) 18%, transparent);
+}
+
+.mv {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.25rem 0 0.75rem;
+  color: var(--mv-text);
+
+  // آیتم grid پیش‌فرض min-width: auto دارد: بوم ِ قبلی ِ نمودار ستون را باز نگه می‌داشت و با تنگ شدن عرض
+  // (چرخش گوشی، باریک کردن پنجره) صفحه افقی اسکرول می‌خورد.
+  > * { min-width: 0; }
+}
+
+// ---------------------------------------------------------------- بازه: هفته / ماه / سال
+.mv-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.75rem;
+  background: var(--mv-track);
+
+  button {
+    min-height: 2.25rem;
+    border: 0;
+    border-radius: 0.55rem;
+    background: transparent;
+    color: var(--mv-muted);
+    font: inherit;
+    font-family: var(--sapFontSemiboldFamily, inherit);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+
+    &.active {
+      background: var(--mv-card);
+      color: var(--mv-brand);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+    }
+
+    &:disabled:not(.active) { opacity: 0.55; cursor: default; }
+    &:focus-visible { outline: 2px solid var(--sapContent_FocusColor, var(--mv-brand)); outline-offset: 1px; }
+  }
+}
+
+// ---------------------------------------------------------------- ‹ بازه ›
+.mv-nav {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mv-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--mv-line);
+  border-radius: 50%;
+  background: var(--mv-card);
+  color: var(--mv-brand);
+  cursor: pointer;
+
+  svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  &:disabled { opacity: 0.35; cursor: default; }
+  &:focus-visible { outline: 2px solid var(--sapContent_FocusColor, var(--mv-brand)); outline-offset: 2px; }
+}
+
+.mv-period {
+  display: grid;
+  gap: 0.15rem;
+  text-align: center;
+  min-width: 0;
+
+  strong {
+    font-family: var(--sapFontBoldFamily, inherit);
+    font-size: var(--sapFontHeader5Size, 1rem);
+  }
+
+  small {
+    overflow: hidden;
+    color: var(--mv-muted);
+    font-size: var(--sapFontSmallSize, 0.75rem);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.mv-state {
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  color: var(--mv-muted);
+
+  &--error { color: var(--mv-bad); }
+}
+
+// ---------------------------------------------------------------- خلاصه
+.mv-summary {
+  --tone: var(--mv-brand);
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--mv-line);
+  border-radius: 1rem;
+  background: var(--mv-card);
+  transition: opacity 0.15s;
+
+  &[data-tone='good'] { --tone: var(--mv-good); }
+  &[data-tone='warning'] { --tone: var(--mv-warn); }
+  &[data-tone='danger'] { --tone: var(--mv-bad); }
+  &.is-loading { opacity: 0.6; }
+}
+
+.mv-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mv-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 14%, var(--mv-card));
+  color: var(--tone);
+  font-size: var(--sapFontSmallSize, 0.75rem);
+  font-family: var(--sapFontSemiboldFamily, inherit);
+}
+
+.mv-pct {
+  color: var(--tone);
+  font-family: var(--sapFontBoldFamily, inherit);
+  font-size: 1.125rem;
+}
+
+.mv-total {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  strong {
+    font-family: var(--sapFontBoldFamily, inherit);
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+
+  span { color: var(--mv-muted); }
+}
+
+.mv-meter,
+.mv-kiln-meter {
+  display: block;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--mv-track);
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tone);
+    transition: width 0.3s;
+  }
+}
+
+.mv-full {
+  color: var(--mv-muted);
+  font-size: var(--sapFontSmallSize, 0.75rem);
+}
+
+.mv-label {
+  color: var(--mv-muted);
+  font-family: var(--sapFontSemiboldFamily, inherit);
+}
+
+.mv-kilns,
+.mv-products {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid var(--mv-line);
+  list-style: none;
+
+  li {
+    --tone: var(--mv-brand);
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+  }
+}
+
+.mv-kilns li { cursor: pointer; }
+
+// هر محصول رنگ خودش را دارد (همان رنگ ستون‌های نمودار)؛ متن به رنگ متن می‌ماند.
+.mv-products li {
+  --tone: var(--c);
+  grid-template-columns: 0.625rem minmax(4.5rem, max-content) 1fr auto;
+  gap: 0.5rem;
+}
+
+.mv-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 3px;
+  background: var(--c);
+}
+
+.mv-product-name {
+  overflow: hidden;
+  max-width: 9rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mv-note {
+  color: var(--mv-muted);
+  font-size: var(--sapFontSmallSize, 0.75rem);
+  line-height: 1.6;
+}
+
+.mv-kiln-name {
+  font-family: var(--sapFontSemiboldFamily, inherit);
+  white-space: nowrap;
+}
+
+.mv-kiln-meter { height: 0.375rem; }
+
+.mv-kiln-num {
+  font-family: var(--sapFontBoldFamily, inherit);
+  white-space: nowrap;
+
+  em {
+    font-style: normal;
+    font-family: var(--sapFontFamily, inherit);
+    color: var(--mv-muted);
+    font-size: var(--sapFontSmallSize, 0.75rem);
+  }
+}
+
+// ---------------------------------------------------------------- نمودار هر کوره (DOM ساخته‌شده در ts)
+.mv-charts {
+  display: grid;
+  gap: 0.75rem;
+  transition: opacity 0.15s;
+
+  &.is-loading { opacity: 0.6; }
+}
+
+:host ::ng-deep {
+  .mv-kiln {
+    min-width: 0;
+    padding: 0.75rem 0.75rem 0.25rem;
+    border: 1px solid var(--mv-line);
+    border-radius: 1rem;
+    background: var(--mv-card);
+    scroll-margin-top: 4rem;
+  }
+
+  .mv-kiln-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0 0.25rem;
+
+    b {
+      font-family: var(--sapFontBoldFamily, inherit);
+      font-size: var(--sapFontHeader6Size, 0.9375rem);
+    }
+
+    span {
+      color: var(--mv-muted);
+      font-size: var(--sapFontSmallSize, 0.75rem);
+    }
+  }
+
+  .mv-kiln-chart {
+    width: 100%;
+    height: 220px;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .mv-seg { max-width: 22rem; justify-self: center; width: 100%; }
+  .mv-charts { grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); }
+  :host ::ng-deep .mv-kiln-chart { height: 260px; }
+}
