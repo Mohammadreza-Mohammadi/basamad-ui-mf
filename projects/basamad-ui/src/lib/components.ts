@@ -6,6 +6,7 @@ export { MonitoringKorehItemComponent } from './monitoring-koreh-item/monitoring
 export { ChartJabejayComponent } from './chart-jabejay/chart-jabejay.component';
 export { ChartTolidComponent } from './chart-tolid/chart-tolid.component';
 export { ChartGazComponent } from './chart-gaz/chart-gaz.component';
+export { ChartBarghComponent } from './chart-bargh/chart-bargh.component';
 export { GroupedBarChartComponent } from './grouped-bar-chart/grouped-bar-chart.component';
 export { KilnAlignerComponent } from './kiln-aligner/kiln-aligner.component';
 export { KilnRokh} from './kiln-rokh/kiln-rokh';

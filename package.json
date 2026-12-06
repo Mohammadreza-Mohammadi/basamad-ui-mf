@@ -1,6 +1,6 @@
 {
   "name": "basamad-ui-mf",
-  "version": "1.0.51",
+  "version": "1.0.52",
   "description": "Basamad UI as a standalone Native Federation remote (mirrors the BarsaSvgMapReport pattern).",
   "scripts": {
     "ng": "ng",
