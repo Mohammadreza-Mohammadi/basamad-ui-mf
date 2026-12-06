@@ -45,7 +45,6 @@ interface GasPeriod {
   allReadings: number;
   lastReadingAt: string | null;
   lastReadingAmount: number;
-  readingTypeId: string;
   buckets: GasBucket[];
 }
 
@@ -66,7 +65,6 @@ interface ChartGazSettings extends UiReportViewBaseSetting {
 }
 
 const EMPTY_SUMMARY: Summary = { total: 0, readings: 0, tone: 'neutral', deltaText: '', previousText: '', dailyText: '', lastText: '' };
-const UNIT = 'متر مکعب';
 
 @Component({
   selector: 'bu-chart-gaz',
@@ -94,7 +92,10 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
     'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
   ];
 
-  readonly unit = UNIT;
+  /** زیرکلاس‌ها (مثل ChartBargh) این سه را عوض می‌کنند. */
+  protected blMethod = 'GetGasChart';
+  kindName = 'مصرف گاز';
+  unit = 'متر مکعب';
   readonly modes: { value: PeriodMode; label: string }[] = [
     { value: 0, label: 'هفته' },
     { value: 1, label: 'ماه' },
@@ -229,7 +230,7 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
     // هم‌زمان با چرخهٔ تشخیص تغییر اجرا می‌شود؛ detectChanges ممنوع.
     this.viewRef.markForCheck();
     try {
-      const raw = await this.portal.RunBlMethodAsync<string>('GetGasChart', [this.factoryId, this.mode, this.periodsAgo]);
+      const raw = await this.portal.RunBlMethodAsync<string>(this.blMethod, [this.factoryId, this.mode, this.periodsAgo]);
       if (request !== this.requestNumber) return;
       const result = (typeof raw === 'string' ? JSON.parse(raw) : raw) as GasPeriod;
       if (!result || +result.mode !== this.mode || !Array.isArray(result.buckets))
@@ -242,7 +243,7 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
       this.renderChart();
     } catch (error) {
       if (request !== this.requestNumber) return;
-      this.reset(error instanceof Error ? error.message : 'دریافت دادهٔ مصرف گاز ناموفق بود.');
+      this.reset(error instanceof Error ? error.message : `دریافت دادهٔ ${this.kindName} ناموفق بود.`);
       this.loading = false;
       this.refreshView();
     } finally {
@@ -281,12 +282,12 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
       deltaText = `${previousName} مصرفی ثبت نشد`;
     }
     const previousText = previous > 0 || total > 0
-      ? `${previousName}${p.isComplete ? '' : ' تا همین زمان'}: ${this.fa(previous)} ${UNIT}`
+      ? `${previousName}${p.isComplete ? '' : ' تا همین زمان'}: ${this.fa(previous)} ${this.unit}`
       : '';
     const days = Number(p.elapsedDays) || 0;
-    const dailyText = total > 0 && days >= 1 ? `میانگین روزانه ${this.fa(total / days)} ${UNIT}` : '';
+    const dailyText = total > 0 && days >= 1 ? `میانگین روزانه ${this.fa(total / days)} ${this.unit}` : '';
     const lastText = p.lastReadingAt
-      ? `آخرین قرائت: ${this.persianDateTime(p.lastReadingAt)} · ${this.fa(p.lastReadingAmount)} ${UNIT}`
+      ? `آخرین قرائت: ${this.persianDateTime(p.lastReadingAt)} · ${this.fa(p.lastReadingAmount)} ${this.unit}`
       : '';
     this.summary = { total, readings: Number(p.readings) || 0, tone, deltaText, previousText, dailyText, lastText };
   }
@@ -366,7 +367,7 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
           const state = !bucket.started ? 'هنوز شروع نشده' : !bucket.complete ? 'در جریان' : '';
           const count = bucket.readings ? ` · ${this.fa(bucket.readings)} قرائت` : ' · بی قرائت';
           return `<div dir="rtl" style="text-align:right"><b>${bucket.label}</b><br/>${range}<br/>`
-            + `<b>${this.fa(bucket.total)} ${UNIT}</b>${count}${state ? '<br/>' + state : ''}</div>`;
+            + `<b>${this.fa(bucket.total)} ${this.unit}</b>${count}${state ? '<br/>' + state : ''}</div>`;
         },
       },
       xAxis: {
@@ -384,7 +385,7 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
       },
       series: [
         {
-          name: 'مصرف گاز', type: 'bar', barMaxWidth: 28, barCategoryGap: '30%',
+          name: this.kindName, type: 'bar', barMaxWidth: 28, barCategoryGap: '30%',
           data: buckets.map((bucket) => {
             if (!bucket.started) return { value: null };
             const v = Number(bucket.total) || 0;

@@ -11,7 +11,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
     </button>
     <div class="mv-period">
-      <strong>{{ periodTitle || 'مصرف گاز' }}</strong>
+      <strong>{{ periodTitle || kindName }}</strong>
       <small *ngIf="period">{{ boundaryTitle }}</small>
     </div>
     <button type="button" class="mv-arrow" (click)="nextPeriod()" [disabled]="loading || periodsAgo === 0"
@@ -20,13 +20,13 @@
     </button>
   </div>
 
-  <p class="mv-state" *ngIf="loading && !period">در حال دریافت مصرف گاز…</p>
+  <p class="mv-state" *ngIf="loading && !period">در حال دریافت {{ kindName }}…</p>
   <p class="mv-state mv-state--error" *ngIf="error">{{ error }}</p>
   <p class="mv-state" *ngIf="!loading && !error && !period">کارخانه‌ای برای نمایش نیست.</p>
 
   <div class="mv-summary" *ngIf="period" [attr.data-tone]="summary.tone" [class.is-loading]="loading">
     <div class="mv-summary-top">
-      <span class="mv-label">مصرف گاز {{ periodName }}{{ period.isComplete ? '' : ' تا این لحظه' }}</span>
+      <span class="mv-label">{{ kindName }} {{ periodName }}{{ period.isComplete ? '' : ' تا این لحظه' }}</span>
       <span class="mv-badge" *ngIf="summary.deltaText">{{ summary.deltaText }}</span>
     </div>
     <div class="mv-total">
