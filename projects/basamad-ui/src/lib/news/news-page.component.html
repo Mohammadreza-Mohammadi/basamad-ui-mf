@@ -17,6 +17,9 @@
     <div class="bu-news-hero__body">
       <div class="bu-news-meta">
         @if (item.isRecent) { <span class="bu-news-badge">تازه</span> }
+        @if (item.hasVideo) {
+        <span class="bu-news-badge bu-news-badge--video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>ویدیو</span>
+        }
         @if (item.date) { <span>{{ item.date }}</span> }
         @if (item.author) { <span aria-hidden="true">·</span><span>{{ item.author }}</span> }
       </div>
@@ -41,6 +44,9 @@
       <h3 class="bu-news-row__title">{{ item.title }}</h3>
       @if (item.brief) { <p class="bu-news-brief">{{ item.brief }}</p> }
       <div class="bu-news-meta">
+        @if (item.hasVideo) {
+        <span class="bu-news-badge bu-news-badge--video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>ویدیو</span>
+        }
         @if (item.date) { <span>{{ item.date }}</span> }
         @if (item.author) { <span aria-hidden="true">·</span><span>{{ item.author }}</span> }
       </div>

@@ -1,0 +1,12 @@
+<div class="av" dir="rtl">
+  <input *ngIf="!locked" class="av-input" type="url" dir="ltr" inputmode="url" autocomplete="off"
+    placeholder="https://www.aparat.com/v/…" [value]="text" (change)="onChange($event)"
+    [attr.aria-label]="Setting?.ControlFieldCaptionTranslated || 'لینک ویدیو'" />
+  <p class="av-hint" *ngIf="!locked && !text">لینک صفحه‌ی ویدیو در آپارات را بگذارید.</p>
+  <p class="av-hint av-hint--bad" *ngIf="invalid">این لینک ویدیوی آپارات نیست.</p>
+
+  <div class="av-frame" *ngIf="embedUrl">
+    <iframe [src]="embedUrl" title="ویدیو" loading="lazy" allowfullscreen
+      allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+</div>

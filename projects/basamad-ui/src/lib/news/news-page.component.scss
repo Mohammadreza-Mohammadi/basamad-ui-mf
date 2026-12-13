@@ -40,6 +40,17 @@
   color: var(--org-primary-hover, #994b0e);
   background: color-mix(in srgb, var(--org-primary, #b55a13) 12%, var(--sapTile_Background, #fff));
   font-family: var(--sapFontSemiboldFamily, inherit);
+
+  // خبری که لینک ویدیو دارد؛ رنگ متن خنثی تا با «تازه» قاطی نشود.
+  &--video {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    color: var(--sapTextColor, #2e2e2e);
+    background: color-mix(in srgb, var(--sapTextColor, #2e2e2e) 8%, var(--sapTile_Background, #fff));
+
+    svg { width: 0.75rem; height: 0.75rem; fill: currentColor; }
+  }
 }
 
 .bu-news-brief {

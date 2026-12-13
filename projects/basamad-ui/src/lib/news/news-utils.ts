@@ -8,6 +8,8 @@ export interface NewsItem {
   date: string;
   author: string;
   pictureFileId: string | null;
+  /** لینک ویدیو (آپارات) دارد؛ روی تصویر نشان پخش می‌آید. ویدیو خودش در فرم «نمايش خبر» پخش می‌شود. */
+  hasVideo: boolean;
   /** خبر در هفت روز اخیر منتشر شده؛ نشان «تازه» فقط برای این‌ها. */
   isRecent: boolean;
   mo: MetaobjectDataModel;
@@ -99,7 +101,8 @@ const NEWS_FIELD_KEYS = {
   brief: ['Breif', 'Brief'],
   date: ['CreationDate'],
   author: ['CreatorUser'],
-  picture: ['Image']
+  picture: ['Image'],
+  video: ['VideoLinkUrl']
 };
 
 /** مقدار یک فیلد: اول با ستون گزارش (عنوان فارسی)، وگرنه با نام انگلیسی ِ ردیف. */
@@ -139,6 +142,7 @@ export function toNewsItems(
   const dateCol = findColumnName(cols, 'زمان ايجاد', 'تاريخ نشر', 'زمان ایجاد');
   const authorCol = findColumnName(cols, 'كاربر ايجاد كننده', 'کاربر ایجاد کننده');
   const pictureCol = findColumnName(cols, 'تصوير', 'تصویر');
+  const videoCol = findColumnName(cols, 'VideoLinkUrl', 'لینک ویدیو', 'لينك ويديو', 'ویدیو');
   return rows.map((mo) => ({
     id: mo.Id,
     title: String(readField(mo, titleCol, NEWS_FIELD_KEYS.title, cols, rval, true) ?? mo.$Caption ?? ''),
@@ -146,6 +150,7 @@ export function toNewsItems(
     date: formatNewsDate(readField(mo, dateCol, NEWS_FIELD_KEYS.date, cols, rval, true)),
     author: String(readField(mo, authorCol, NEWS_FIELD_KEYS.author, cols, rval, true) ?? ''),
     pictureFileId: pictureFileId(readField(mo, pictureCol, NEWS_FIELD_KEYS.picture, cols, rval, false)),
+    hasVideo: String(readField(mo, videoCol, NEWS_FIELD_KEYS.video, cols, rval, false) ?? '').trim().length > 0,
     isRecent: isRecentDate(readField(mo, dateCol, NEWS_FIELD_KEYS.date, cols, rval, false)),
     mo
   }));
