@@ -59,7 +59,28 @@ interface ChamberVM {
   plaque: Rect;
   plaqueTextX: number;
   plaqueTextY: number;
+  aparat: AparatVM | null;
 }
+
+type AparatState = 'closed' | 'half' | 'open' | 'unknown';
+
+interface AparatVM {
+  cx: number;
+  cy: number;
+  r: number;
+  state: AparatState;
+  label: string;
+  halfPath: string;
+}
+
+// Raw PLC code of a chamber's aparat (register 400112 + chamber - 1). The mapping is an
+// assumption until confirmed on a real kiln: 0 closed, 1 half-open, 2 open. -1 / empty =
+// not read (older client or the PLC has no aparat block), which draws nothing.
+const APARAT_STATES: Record<number, { state: AparatState; label: string }> = {
+  0: { state: 'closed', label: 'بسته' },
+  1: { state: 'half', label: 'نیمه‌باز' },
+  2: { state: 'open', label: 'باز' },
+};
 
 interface FactoryProductOption {
   FactoryProductId: string | number;
@@ -106,6 +127,8 @@ interface SensorVM {
   cookInvalid: boolean;
   cookVisible: boolean;
   valve: ValveVM | null;
+  /** The node has a shibil (one of the six shibil registers holds its number). */
+  shibil: boolean;
 }
 
 let nextComponentId = 0;
@@ -383,6 +406,12 @@ export class WinccKiln
         },
         plaqueTextX: centerX,
         plaqueTextY: archTop - numberSize - 4 + plaqueHeight / 2,
+        aparat: this.buildAparat(
+          chamber,
+          centerX + plaqueWidth / 2,
+          archTop - numberSize - 4 + plaqueHeight / 2,
+          slot,
+        ),
       });
     }
 
@@ -439,6 +468,7 @@ export class WinccKiln
         cookSize: Math.max(6, valueFont * 0.82),
         cookInvalid,
         cookVisible: cookInvalid || this.expandedCookNumbers.has(key),
+        shibil: this.sensorHasShibil(node),
         valve:
           valveNumber > 0 && valveNumber < 100
             ? this.buildValve(
@@ -525,6 +555,30 @@ export class WinccKiln
       gradientId: `wincc-valve-${this.componentId}-${String(node.SlaveAddress ?? x).replace(/[^a-zA-Z0-9_-]/g, '-')}`,
       number: String(node.ShirNode ?? ''),
       textSize: clamp(size * 0.52, 7, 11),
+    };
+  }
+
+  private buildAparat(
+    chamber: MetaobjectDataModel,
+    plaqueRight: number,
+    centerY: number,
+    slot: number,
+  ): AparatVM | null {
+    const raw = this.ghamirField(chamber, 'وضعيت آپارات', 'AparatState');
+    if (raw == null || raw === '') return null;
+    const code = Number(raw);
+    if (!Number.isFinite(code) || code < 0) return null;
+    const known = APARAT_STATES[code];
+    const r = clamp(slot * 0.14, 3.5, 6);
+    const cx = plaqueRight + r + 1.5;
+    return {
+      cx,
+      cy: centerY,
+      r,
+      state: known?.state ?? 'unknown',
+      label: known?.label ?? `کد ${code}`,
+      // left half of the circle, filled for a half-open aparat
+      halfPath: `M ${cx} ${centerY - r} A ${r} ${r} 0 0 0 ${cx} ${centerY + r} Z`,
     };
   }
 
@@ -743,6 +797,10 @@ export class WinccKiln
 
   private ghamirHasAlarm(_ghamir: MetaobjectDataModel): boolean {
     return false;
+  }
+
+  sensorHasShibil(sensor: MetaobjectDataModel): boolean {
+    return asBoolean(this.ghamirField(sensor, 'شيبيل', 'HasShibil'));
   }
 
   sensorHasError(sensor: MetaobjectDataModel): boolean {

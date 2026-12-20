@@ -141,6 +141,30 @@
             text-anchor="middle"
             dominant-baseline="central"
           >{{ vm.number }}</text>
+
+          @if (vm.aparat; as ap) {
+            <g
+              class="wincc-aparat"
+              [ngClass]="'wincc-aparat--' + ap.state"
+              role="img"
+              [attr.aria-label]="'آپارات قمیر ' + vm.number + ': ' + ap.label"
+            >
+              <title>آپارات قمیر {{ vm.number }}: {{ ap.label }}</title>
+              <circle class="wincc-aparat__ring" [attr.cx]="ap.cx" [attr.cy]="ap.cy" [attr.r]="ap.r" />
+              @if (ap.state === 'half') {
+                <path class="wincc-aparat__half" [attr.d]="ap.halfPath" />
+              }
+              @if (ap.state === 'closed') {
+                <line
+                  class="wincc-aparat__bar"
+                  [attr.x1]="ap.cx - ap.r * 0.6"
+                  [attr.y1]="ap.cy"
+                  [attr.x2]="ap.cx + ap.r * 0.6"
+                  [attr.y2]="ap.cy"
+                />
+              }
+            </g>
+          }
         </g>
       }
     </g>
@@ -187,9 +211,23 @@
             />
           }
 
+          @if (vm.shibil) {
+            <rect
+              class="wincc-shibil"
+              [attr.x]="vm.x - vm.numberSize * 1.25"
+              [attr.y]="topBand().y + 2"
+              [attr.width]="vm.numberSize * 2.5"
+              [attr.height]="topBand().height - 4"
+              rx="3"
+            >
+              <title>نود {{ vm.number }} شیبیل دارد</title>
+            </rect>
+          }
+
           <text
             class="wincc-sensor__number"
             [class.wincc-sensor__number--error]="vm.error"
+            [class.wincc-sensor__number--shibil]="vm.shibil"
             [attr.x]="vm.x"
             [attr.y]="topBand().y + topBand().height / 2"
             [attr.font-size]="vm.numberSize"

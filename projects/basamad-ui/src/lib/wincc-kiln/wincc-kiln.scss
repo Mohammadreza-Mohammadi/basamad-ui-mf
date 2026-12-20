@@ -176,6 +176,10 @@
   &--error {
     fill: #ffd7d2;
   }
+
+  &--shibil {
+    fill: #ffffff;
+  }
 }
 
 .wincc-sensor__stem {
@@ -274,4 +278,48 @@
 
 .wincc-sensor--chartable {
   cursor: zoom-in;
+}
+
+// Node with a shibil: dark badge behind its number in the top gas band.
+.wincc-shibil {
+  fill: #2b2f36;
+  stroke: #fde3c8;
+  stroke-width: 0.8;
+}
+
+// Chamber aparat, next to the chamber number plate. Shape carries the state, not colour
+// alone: closed = dark disc with a bar, half-open = half-filled disc, open = full green disc.
+.wincc-aparat__ring {
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+
+.wincc-aparat--closed .wincc-aparat__ring {
+  fill: #1f2937;
+}
+
+.wincc-aparat__bar {
+  stroke: #ffffff;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.wincc-aparat--half {
+  .wincc-aparat__ring {
+    fill: #ffffff;
+    stroke: #b45309;
+  }
+
+  .wincc-aparat__half {
+    fill: #f59e0b;
+  }
+}
+
+.wincc-aparat--open .wincc-aparat__ring {
+  fill: #16a34a;
+}
+
+.wincc-aparat--unknown .wincc-aparat__ring {
+  fill: #d1d5db;
+  stroke-dasharray: 2 1.5;
 }
