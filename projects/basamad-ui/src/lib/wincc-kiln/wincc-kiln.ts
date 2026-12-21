@@ -73,13 +73,14 @@ interface AparatVM {
   halfPath: string;
 }
 
-// Raw PLC code of a chamber's aparat (register 400112 + chamber - 1). The mapping is an
-// assumption until confirmed on a real kiln: 0 closed, 1 half-open, 2 open. -1 / empty =
-// not read (older client or the PLC has no aparat block), which draws nothing.
+// Raw PLC code of a chamber's aparat (register 400112 + chamber - 1), as given by the
+// factory: 1 closed, 2 half-open, 4 open. 0 = the PLC reports no state, and -1 / empty =
+// not read (older client or the PLC has no aparat block); both draw nothing. Any other
+// code draws the dashed "unknown" ring with the code in its tooltip.
 const APARAT_STATES: Record<number, { state: AparatState; label: string }> = {
-  0: { state: 'closed', label: 'بسته' },
-  1: { state: 'half', label: 'نیمه‌باز' },
-  2: { state: 'open', label: 'باز' },
+  1: { state: 'closed', label: 'بسته' },
+  2: { state: 'half', label: 'نیمه‌باز' },
+  4: { state: 'open', label: 'باز' },
 };
 
 interface FactoryProductOption {
@@ -567,7 +568,7 @@ export class WinccKiln
     const raw = this.ghamirField(chamber, 'وضعيت آپارات', 'AparatState');
     if (raw == null || raw === '') return null;
     const code = Number(raw);
-    if (!Number.isFinite(code) || code < 0) return null;
+    if (!Number.isFinite(code) || code <= 0) return null;
     const known = APARAT_STATES[code];
     const r = clamp(slot * 0.14, 3.5, 6);
     const cx = plaqueRight + r + 1.5;
