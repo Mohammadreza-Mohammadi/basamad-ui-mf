@@ -1,3 +1,4 @@
+import { workdayClock, workdayEndingAt, workdayHour, workdayStartingAt } from '../workday-label';
 import {
   AfterViewInit,
   ChangeDetectorRef,
@@ -183,9 +184,9 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
     if (!p) return '';
     if (this.mode === 1) return `${this.monthNames[p.persianMonth - 1]} ${this.faYear(p.persianYear)}`;
     if (this.mode === 2) return `سال ${this.faYear(p.persianYear)}`;
-    // روز کاری نام روزِ پایانش را دارد: اولین روز = روزِ بعد از شروع بازه، آخرین روز = روزِ پایان بازه
-    const a = this.jalali(this.addDays(p.periodStart, 1));
-    const b = this.jalali(p.periodEnd);
+    // اولین و آخرین روز کاری ِ بازه از ساعت مرزی که سرور داده (workday-label: بعدازظهر = به نام روز پایان)
+    const a = this.jalali(workdayStartingAt(p.periodStart));
+    const b = this.jalali(workdayEndingAt(p.periodEnd));
     if (!a || !b) return '';
     if (a.month === b.month && a.year === b.year) return `${a.day} تا ${b.day} ${b.month} ${b.year}`;
     if (a.year === b.year) return `${a.day} ${a.month} تا ${b.day} ${b.month} ${b.year}`;
@@ -195,7 +196,7 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
   get boundaryTitle(): string {
     if (!this.period) return '';
     const factory = (this.period.factory || '').trim();
-    return `${factory ? factory + ' · ' : ''}روز کاری ۱۷ تا ۱۷`;
+    return `${factory ? factory + ' · ' : ''}روز کاری ${workdayHour(this.period.periodStart)} تا ${workdayHour(this.period.periodEnd)}`;
   }
 
   get noReadingsAtAll(): boolean { return !!this.period && !(Number(this.period.allReadings) > 0); }
@@ -328,12 +329,12 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
   /** برچسب محور: هفته «ش / ۱۴»، ماه «هفته ۱ / ۸–۱۴»، سال نام ماه. */
   private axisLabel(bucket: GasBucket): string {
     if (this.mode === 0) {
-      const end = this.jalali(bucket.to);
+      const end = this.jalali(workdayEndingAt(bucket.to));
       return `${(bucket.label || '').charAt(0)}\n${end?.day ?? ''}`;
     }
     if (this.mode === 1) {
-      const a = this.jalali(this.addDays(bucket.from, 1));
-      const b = this.jalali(bucket.to);
+      const a = this.jalali(workdayStartingAt(bucket.from));
+      const b = this.jalali(workdayEndingAt(bucket.to));
       return `هفته ${this.fa(bucket.index + 1)}\n${a?.day ?? ''}–${b?.day ?? ''}`;
     }
     return bucket.label;
@@ -363,7 +364,7 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
           const points = Array.isArray(params) ? params : [params];
           const bucket = buckets[points[0]?.dataIndex];
           if (!bucket) return '';
-          const range = `${this.persianDate(bucket.from)} ۱۷:۰۰ تا ${this.persianDate(bucket.to)} ۱۷:۰۰`;
+          const range = `${this.persianDate(bucket.from)} ${workdayClock(bucket.from)} تا ${this.persianDate(bucket.to)} ${workdayClock(bucket.to)}`;
           const state = !bucket.started ? 'هنوز شروع نشده' : !bucket.complete ? 'در جریان' : '';
           const count = bucket.readings ? ` · ${this.fa(bucket.readings)} قرائت` : ' · بی قرائت';
           return `<div dir="rtl" style="text-align:right"><b>${bucket.label}</b><br/>${range}<br/>`
@@ -456,13 +457,6 @@ export class ChartGazComponent extends ReportViewBaseComponent<ChartGazSettings>
     const time = t ? ` ${new Intl.NumberFormat('fa-IR', { minimumIntegerDigits: 2, useGrouping: false }).format(+t[1])}:`
       + new Intl.NumberFormat('fa-IR', { minimumIntegerDigits: 2, useGrouping: false }).format(+t[2]) : '';
     return j ? `${j.day} ${j.month} ${j.year}${time}` : text;
-  }
-
-  private addDays(text: string, days: number): string {
-    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
-    if (!match) return text;
-    const date = new Date(+match[1], +match[2] - 1, +match[3] + days, 12);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
   private resizeChart(): void {
