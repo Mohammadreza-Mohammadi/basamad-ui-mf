@@ -64,19 +64,26 @@ interface ChamberVM {
 
 type AparatState = 'closed' | 'half' | 'open' | 'unknown';
 
+// Aparat drawn like WinCC: a grey cylinder above the chamber, just under the orange band,
+// with a black lever on its top: upright = open, tilted = half-open.
+// Closed draws nothing, as in WinCC.
 interface AparatVM {
-  cx: number;
-  cy: number;
-  r: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  capRy: number;
+  lever: { x1: number; y1: number; x2: number; y2: number } | null;
+  leverWidth: number;
   state: AparatState;
   label: string;
-  halfPath: string;
 }
 
 // Raw PLC code of a chamber's aparat (register 400112 + chamber - 1), as given by the
-// factory: 1 closed, 2 half-open, 4 open. 0 = the PLC reports no state, and -1 / empty =
-// not read (older client or the PLC has no aparat block); both draw nothing. Any other
-// code draws the dashed "unknown" ring with the code in its tooltip.
+// factory: 1 closed, 2 half-open, 4 open. Closed draws nothing (like WinCC); 0 = the PLC
+// reports no state, and -1 / empty = not read (older client or the PLC has no aparat
+// block); these draw nothing too. Any other code draws a dashed cylinder without a lever,
+// with the code in its tooltip.
 const APARAT_STATES: Record<number, { state: AparatState; label: string }> = {
   1: { state: 'closed', label: 'بسته' },
   2: { state: 'half', label: 'نیمه‌باز' },
@@ -130,6 +137,8 @@ interface SensorVM {
   valve: ValveVM | null;
   /** The node has a shibil (one of the six shibil registers holds its number). */
   shibil: boolean;
+  /** Width of the shibil plate drawn through the wall at this node, like WinCC. */
+  shibilWidth: number;
 }
 
 let nextComponentId = 0;
@@ -188,6 +197,7 @@ export class WinccKiln
   readonly bandGradientId = `wincc-band-${this.componentId}`;
   readonly labelGradientId = `wincc-label-${this.componentId}`;
   readonly brickPatternId = `wincc-brick-${this.componentId}`;
+  readonly metalGradientId = `wincc-metal-${this.componentId}`;
   private readonly expandedCookNumbers = new Set<string>();
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly zone = inject(NgZone);
@@ -335,6 +345,14 @@ export class WinccKiln
     const place = (index: number, count: number) =>
       this.startsFromRight ? count - 1 - index : index;
 
+    // Aparats stand at the top of the wall, under the orange band, in the free strip above the
+    // valves (valves start at archTop - valueHeight - 25, as in the sensors below); the lever may
+    // rise into the lower half of the band, but stays below the node numbers.
+    const valveTop = Math.max(wall.y + 4, archTop - clamp(wall.height * 0.105, 16, 27) - 25);
+    const nodeNumberFont = clamp((contentWidth / nodeCount) * 0.32, 6, 10);
+    const aparatTop = topBand.y + topBand.height / 2 + nodeNumberFont * 0.55 + 1;
+    const aparatBudget = clamp(valveTop - 2 - aparatTop, 12, 30);
+
     const chamberVMs: ChamberVM[] = [];
     for (let i = 0; i < chambersSource.length; i++) {
       const chamber = chambersSource[i];
@@ -407,12 +425,7 @@ export class WinccKiln
         },
         plaqueTextX: centerX,
         plaqueTextY: archTop - numberSize - 4 + plaqueHeight / 2,
-        aparat: this.buildAparat(
-          chamber,
-          centerX + plaqueWidth / 2,
-          archTop - numberSize - 4 + plaqueHeight / 2,
-          slot,
-        ),
+        aparat: this.buildAparat(chamber, centerX, aparatTop, aparatBudget, slot),
       });
     }
 
@@ -470,6 +483,7 @@ export class WinccKiln
         cookInvalid,
         cookVisible: cookInvalid || this.expandedCookNumbers.has(key),
         shibil: this.sensorHasShibil(node),
+        shibilWidth: clamp(pitch * 0.22, 7, 12),
         valve:
           valveNumber > 0 && valveNumber < 100
             ? this.buildValve(
@@ -561,8 +575,9 @@ export class WinccKiln
 
   private buildAparat(
     chamber: MetaobjectDataModel,
-    plaqueRight: number,
-    centerY: number,
+    centerX: number,
+    topY: number,
+    budget: number,
     slot: number,
   ): AparatVM | null {
     const raw = this.ghamirField(chamber, 'وضعيت آپارات', 'AparatState');
@@ -570,16 +585,37 @@ export class WinccKiln
     const code = Number(raw);
     if (!Number.isFinite(code) || code <= 0) return null;
     const known = APARAT_STATES[code];
-    const r = clamp(slot * 0.14, 3.5, 6);
-    const cx = plaqueRight + r + 1.5;
+    const state = known?.state ?? 'unknown';
+    if (state === 'closed') return null;
+
+    // lever and cylinder share the height budget (from topY down), half each
+    const width = clamp(slot * 0.24, 7, 13);
+    const length = Math.min(width * 1.1, budget * 0.45);
+    const height = Math.min(width * 0.95, budget * 0.45);
+    const capRy = width * 0.18;
+    const top = topY + length + capRy;
+    const pivotX = centerX + width * 0.22;
+    const pivotY = top - capRy * 0.5;
+    // upright when open; tilted 40 degrees from upright toward the left when half-open
+    const angle = state === 'half' ? (40 * Math.PI) / 180 : 0;
     return {
-      cx,
-      cy: centerY,
-      r,
-      state: known?.state ?? 'unknown',
+      x: centerX - width / 2,
+      y: top,
+      width,
+      height,
+      capRy,
+      lever:
+        state === 'unknown'
+          ? null
+          : {
+              x1: pivotX,
+              y1: pivotY,
+              x2: pivotX - Math.sin(angle) * length,
+              y2: pivotY - Math.cos(angle) * length,
+            },
+      leverWidth: clamp(width * 0.2, 1.4, 2.2),
+      state,
       label: known?.label ?? `کد ${code}`,
-      // left half of the circle, filled for a half-open aparat
-      halfPath: `M ${cx} ${centerY - r} A ${r} ${r} 0 0 0 ${cx} ${centerY + r} Z`,
     };
   }
 
